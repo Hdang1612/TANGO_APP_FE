@@ -37,6 +37,8 @@ export default function KanjiFlashcardsPage() {
     meaning: k.meaning,
     onYomi: k.onYomi || '',
     kunYomi: k.kunYomi || '',
+    mnemonic: k.mnemonic || '',
+    mnemonicTip: k.mnemonicTip || '',
   }));
 
   const handleNext = useCallback(() => {
@@ -181,6 +183,32 @@ export default function KanjiFlashcardsPage() {
                 </div>
               )}
             </div>
+
+            {/* Mnemonic */}
+            {(currentCard.mnemonic || currentCard.mnemonicTip) && (
+              <div className="flex flex-col gap-2 mt-2 w-full max-w-sm">
+                {currentCard.mnemonic && (
+                  <div className="flex flex-col items-center bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl px-4 py-2.5">
+                    <span className="text-xs font-bold text-amber-500 uppercase tracking-widest mb-1">
+                      Cách ghi nhớ
+                    </span>
+                    <span className="text-sm text-amber-800 dark:text-amber-300 text-center">
+                      {currentCard.mnemonic}
+                    </span>
+                  </div>
+                )}
+                {currentCard.mnemonicTip && (
+                  <div className="flex flex-col items-center bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-xl px-4 py-2.5">
+                    <span className="text-xs font-bold text-sky-500 uppercase tracking-widest mb-1">
+                      Mẹo ghi nhớ
+                    </span>
+                    <span className="text-sm text-sky-800 dark:text-sky-300 text-center">
+                      {currentCard.mnemonicTip}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

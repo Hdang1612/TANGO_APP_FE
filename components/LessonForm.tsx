@@ -46,6 +46,8 @@ export const vocabularyLessonSchema = z.object({
         hanViet: z.string().optional(),
         onYomi: z.string().optional(),
         kunYomi: z.string().optional(),
+        mnemonic: z.string().optional(),
+        mnemonicTip: z.string().optional(),
         examples: z
           .array(
             z.object({
@@ -82,6 +84,8 @@ export const kanjiLessonSchema = z.object({
         hanViet: z.string().optional(),
         onYomi: z.string().optional(),
         kunYomi: z.string().optional(),
+        mnemonic: z.string().optional(),
+        mnemonicTip: z.string().optional(),
         examples: z
           .array(
             z.object({
@@ -112,6 +116,8 @@ export interface LessonFormValues {
     hanViet?: string;
     onYomi?: string;
     kunYomi?: string;
+    mnemonic?: string;
+    mnemonicTip?: string;
     examples?: {
       word: string;
       reading?: string;
@@ -148,7 +154,7 @@ function KanjiExamplesForm({
   });
 
   return (
-    <div className="mt-4 border-t border-slate-200 dark:border-slate-700 pt-4 md:col-span-4">
+    <div className="mt-4 border-t border-slate-200 dark:border-slate-700 pt-4 w-full">
       <div className="flex items-center justify-between mb-2">
         <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
           Từ vựng ghép có chữ này (Ví dụ)
@@ -252,6 +258,8 @@ export function LessonForm({
               hanViet: k.hanViet || "",
               onYomi: k.onYomi || "",
               kunYomi: k.kunYomi || "",
+              mnemonic: k.mnemonic || "",
+              mnemonicTip: k.mnemonicTip || "",
               examples: k.examples || [],
             }))
           : [
@@ -261,6 +269,8 @@ export function LessonForm({
                 hanViet: "",
                 onYomi: "",
                 kunYomi: "",
+                mnemonic: "",
+                mnemonicTip: "",
                 examples: [],
               },
             ],
@@ -509,104 +519,126 @@ export function LessonForm({
               {kanjiFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-4 items-start bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-100 dark:border-slate-800"
+                  className="bg-slate-50 dark:bg-slate-900/50 p-4 sm:p-5 rounded-lg border border-slate-200/80 dark:border-slate-800 space-y-4"
                 >
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor={`kanjis.${index}.character`}
-                      className="md:hidden"
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                      Chữ Hán #{index + 1}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removeKanji(index)}
+                      disabled={kanjiFields.length === 1}
+                      className="text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 h-8 w-8 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Xóa chữ Hán"
                     >
-                      Chữ Hán
-                    </Label>
-                    <Input
-                      placeholder="vd: 日"
-                      {...register(`kanjis.${index}.character` as any)}
-                      className={`!text-5xl !h-20 text-center font-bold ${errors.kanjis?.[index]?.character ? "border-red-500" : "bg-white dark:bg-slate-950"}`}
-                    />
-                    {errors.kanjis?.[index]?.character && (
-                      <p className="text-xs text-red-500">
-                        {errors.kanjis[index]?.character?.message}
-                      </p>
-                    )}
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor={`kanjis.${index}.meaning`}
-                      className="md:hidden"
-                    >
-                      Ý nghĩa
-                    </Label>
-                    <Input
-                      placeholder="Ý nghĩa (vd: Mặt trời, ngày)"
-                      {...register(`kanjis.${index}.meaning` as any)}
-                      className={
-                        errors.kanjis?.[index]?.meaning
-                          ? "border-red-500"
-                          : "bg-white dark:bg-slate-950"
-                      }
-                    />
-                    {errors.kanjis?.[index]?.meaning && (
-                      <p className="text-xs text-red-500">
-                        {errors.kanjis[index]?.meaning?.message}
-                      </p>
-                    )}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                    <div className="space-y-2 md:col-span-3">
+                      <Label htmlFor={`kanjis.${index}.character`}>
+                        Chữ Hán <span className="text-red-500">*</span>
+                      </Label>
+                      <Input
+                        placeholder="vd: 日"
+                        {...register(`kanjis.${index}.character` as any)}
+                        className={`!text-5xl !h-20 text-center font-bold ${errors.kanjis?.[index]?.character ? "border-red-500" : "bg-white dark:bg-slate-950"}`}
+                      />
+                      {errors.kanjis?.[index]?.character && (
+                        <p className="text-xs text-red-500">
+                          {errors.kanjis[index]?.character?.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2 md:col-span-5">
+                      <Label htmlFor={`kanjis.${index}.meaning`}>
+                        Ý nghĩa <span className="text-red-500">*</span>
+                      </Label>
+                      <Input
+                        placeholder="Ý nghĩa (vd: Mặt trời, ngày)"
+                        {...register(`kanjis.${index}.meaning` as any)}
+                        className={
+                          errors.kanjis?.[index]?.meaning
+                            ? "border-red-500"
+                            : "bg-white dark:bg-slate-950"
+                        }
+                      />
+                      {errors.kanjis?.[index]?.meaning && (
+                        <p className="text-xs text-red-500">
+                          {errors.kanjis[index]?.meaning?.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2 md:col-span-4">
+                      <Label htmlFor={`kanjis.${index}.hanViet`}>
+                        Hán Việt
+                      </Label>
+                      <Input
+                        placeholder="Hán Việt (vd: NHẬT)"
+                        {...register(`kanjis.${index}.hanViet` as any)}
+                        className="bg-white dark:bg-slate-950"
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-6">
+                      <Label htmlFor={`kanjis.${index}.onYomi`}>
+                        Âm On（音読み）
+                      </Label>
+                      <Input
+                        placeholder="vd: ニチ, ジツ"
+                        {...register(`kanjis.${index}.onYomi` as any)}
+                        className="bg-white dark:bg-slate-950"
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-6">
+                      <Label htmlFor={`kanjis.${index}.kunYomi`}>
+                        Âm Kun（訓読み）
+                      </Label>
+                      <Input
+                        placeholder="vd: ひ, か"
+                        {...register(`kanjis.${index}.kunYomi` as any)}
+                        className="bg-white dark:bg-slate-950"
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-6">
+                      <Label htmlFor={`kanjis.${index}.mnemonic`}>
+                        Cách ghi nhớ
+                      </Label>
+                      <Input
+                        placeholder="vd: 雨 trông như giọt mưa rơi từ trời xuống"
+                        {...register(`kanjis.${index}.mnemonic` as any)}
+                        className="bg-white dark:bg-slate-950"
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-6">
+                      <Label htmlFor={`kanjis.${index}.mnemonicTip`}>
+                        Mẹo ghi nhớ
+                      </Label>
+                      <Input
+                        placeholder="vd: Hán Việt là VŨ, liên tưởng đến vũ trụ có mưa"
+                        {...register(`kanjis.${index}.mnemonicTip` as any)}
+                        className="bg-white dark:bg-slate-950"
+                      />
+                    </div>
+
+                    <div className="md:col-span-12">
+                      <KanjiExamplesForm
+                        nestIndex={index}
+                        control={control}
+                        register={register}
+                        errors={errors}
+                      />
+                    </div>
                   </div>
-
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor={`kanjis.${index}.hanViet`}
-                      className="md:hidden"
-                    >
-                      Hán Việt
-                    </Label>
-                    <Input
-                      placeholder="Hán Việt (vd: NHẬT)"
-                      {...register(`kanjis.${index}.hanViet` as any)}
-                      className="bg-white dark:bg-slate-950"
-                    />
-                  </div>
-
-                  <div className="space-y-2 md:col-start-1">
-                    <Label htmlFor={`kanjis.${index}.onYomi`}>
-                      Âm On（音読み）
-                    </Label>
-                    <Input
-                      placeholder="vd: ニチ, ジツ"
-                      {...register(`kanjis.${index}.onYomi` as any)}
-                      className="bg-white dark:bg-slate-950"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor={`kanjis.${index}.kunYomi`}>
-                      Âm Kun（訓読み）
-                    </Label>
-                    <Input
-                      placeholder="vd: ひ, か"
-                      {...register(`kanjis.${index}.kunYomi` as any)}
-                      className="bg-white dark:bg-slate-950"
-                    />
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeKanji(index)}
-                    disabled={kanjiFields.length === 1}
-                    className="mt-6 md:mt-0 text-slate-400 hover:text-red-500 hover:bg-red-50 self-start cursor-pointer"
-                    title="Xóa chữ Hán"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </Button>
-
-                  <KanjiExamplesForm
-                    nestIndex={index}
-                    control={control}
-                    register={register}
-                    errors={errors}
-                  />
                 </div>
               ))}
 
@@ -620,6 +652,8 @@ export function LessonForm({
                     hanViet: "",
                     onYomi: "",
                     kunYomi: "",
+                    mnemonic: "",
+                    mnemonicTip: "",
                     examples: [],
                   })
                 }

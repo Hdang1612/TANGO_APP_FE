@@ -18,6 +18,8 @@ export interface Kanji {
   hanViet?: string;
   onYomi?: string; // Âm on (音読み)
   kunYomi?: string; // Âm kun (訓読み)
+  mnemonic?: string; // Cách ghi nhớ
+  mnemonicTip?: string; // Mẹo ghi nhớ
   examples?: KanjiExample[];
 }
 

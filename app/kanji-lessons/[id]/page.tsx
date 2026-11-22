@@ -158,6 +158,32 @@ export default function KanjiLessonDetailPage() {
                   )}
                 </div>
 
+                {/* Mnemonic */}
+                {(kanji.mnemonic || kanji.mnemonicTip) && (
+                  <div className="space-y-1.5">
+                    {kanji.mnemonic && (
+                      <div className="flex items-start gap-1.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-1.5">
+                        <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wide mr-1 whitespace-nowrap">
+                          Ghi nhớ
+                        </span>
+                        <span className="text-sm text-amber-800 dark:text-amber-300">
+                          {kanji.mnemonic}
+                        </span>
+                      </div>
+                    )}
+                    {kanji.mnemonicTip && (
+                      <div className="flex items-start gap-1.5 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 rounded-lg px-3 py-1.5">
+                        <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-wide mr-1 whitespace-nowrap">
+                          Mẹo
+                        </span>
+                        <span className="text-sm text-sky-800 dark:text-sky-300">
+                          {kanji.mnemonicTip}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Examples */}
                 {kanji.examples && kanji.examples.length > 0 && (
                   <div className="space-y-2">
