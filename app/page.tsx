@@ -74,7 +74,7 @@ function HomeContent() {
                 Chọn một bài và bắt đầu học.
               </p>
             </div>
-            <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto [&_button]:w-full">
+            <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto max-sm:[&_button]:w-full">
               <Button
                 onClick={() => setTestDialogOpen(true)}
                 variant="outline"

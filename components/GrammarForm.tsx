@@ -172,7 +172,7 @@ export function GrammarForm({
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Card 1: Thông tin ngữ pháp */}
-        <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
+        <Card className="shadow-sm max-md:[--card-spacing:--spacing(3)]">
           <CardHeader>
             <div className="flex items-center gap-2">
               <BookMarked className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -271,7 +271,7 @@ export function GrammarForm({
         </Card>
 
         {/* Card 2: Danh sách câu ví dụ */}
-        <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
+        <Card className="shadow-sm max-md:[--card-spacing:--spacing(3)]">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-500" />
@@ -288,9 +288,9 @@ export function GrammarForm({
             {examples.map((example, index) => (
               <div
                 key={index}
-                className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 space-y-3"
+                className="bg-slate-50 dark:bg-slate-900/50 p-3 md:p-4 rounded-xl border border-slate-100 dark:border-slate-800 space-y-3"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex min-h-7 items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Ví dụ #{index + 1}
                   </span>
@@ -298,13 +298,13 @@ export function GrammarForm({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="sm"
+                      size="icon-sm"
                       onClick={() => handleRemoveExample(index)}
-                      className="text-slate-400 hover:text-red-500 hover:bg-red-50 h-7 px-2 cursor-pointer"
+                      className="text-muted-foreground hover:text-red-600"
                       title="Xóa ví dụ này"
+                      aria-label="Xóa ví dụ này"
                     >
-                      <Trash2 className="w-3.5 h-3.5 mr-1" />
-                      Xóa
+                      <Trash2 className="size-4" />
                     </Button>
                   )}
                 </div>

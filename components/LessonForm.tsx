@@ -196,15 +196,21 @@ function KanjiExamplesForm({
                 className="text-sm"
               />
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() => remove(kIndex)}
-              className="text-slate-400 hover:text-red-500 self-end sm:self-auto shrink-0 cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
+            <div className="order-first flex w-full items-center justify-between sm:order-last sm:w-auto">
+              <span className="text-xs font-semibold text-muted-foreground sm:hidden">
+                Ví dụ {kIndex + 1}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Xóa ví dụ"
+                onClick={() => remove(kIndex)}
+                className="text-muted-foreground hover:text-red-600"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
           </div>
         ))}
 
@@ -332,7 +338,7 @@ export function LessonForm({
 
       <form onSubmit={save} className="space-y-6">
         {/* Lesson Details */}
-        <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
+        <Card className="shadow-sm max-md:[--card-spacing:--spacing(3)]">
           <CardHeader>
             <CardTitle className="text-base md:text-xl">
               Thông tin bài học
@@ -378,7 +384,7 @@ export function LessonForm({
 
         {/* Vocabulary Mode: Only Vocabulary List */}
         {!isKanjiMode && (
-          <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
+          <Card className="shadow-sm max-md:[--card-spacing:--spacing(3)]">
             <CardHeader>
               <CardTitle className="text-base md:text-xl">
                 Danh sách từ vựng
@@ -400,13 +406,13 @@ export function LessonForm({
               {vocabFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="rise grid grid-cols-1 items-start gap-3 rounded-2xl border bg-muted/50 p-3 md:grid-cols-[auto_1fr_1fr_1fr_auto]"
+                  className="rise grid grid-cols-[auto_1fr] items-start gap-3 rounded-2xl border bg-muted/50 p-3 md:grid-cols-[auto_1fr_1fr_1fr_auto]"
                 >
                   <RowNumber
                     value={index + 1}
                     className="bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
                   />
-                  <div className="space-y-2">
+                  <div className="space-y-2 max-md:col-span-2">
                     <Label
                       htmlFor={`vocabularies.${index}.japanese`}
                       className="md:hidden"
@@ -429,7 +435,7 @@ export function LessonForm({
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2 max-md:col-span-2">
                     <Label
                       htmlFor={`vocabularies.${index}.vietnamese`}
                       className="md:hidden"
@@ -452,7 +458,7 @@ export function LessonForm({
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2 max-md:col-span-2">
                     <Label
                       htmlFor={`vocabularies.${index}.hanViet`}
                       className="md:hidden"
@@ -472,8 +478,9 @@ export function LessonForm({
                     size="icon"
                     onClick={() => removeVocab(index)}
                     disabled={vocabFields.length === 1}
-                    className="mt-6 md:mt-0 text-slate-400 hover:text-red-500 hover:bg-red-50 self-start cursor-pointer"
+                    className="text-muted-foreground hover:text-red-600 max-md:col-start-2 max-md:row-start-1 max-md:size-7 max-md:justify-self-end md:self-start"
                     title="Xóa từ"
+                    aria-label="Xóa từ"
                   >
                     <Trash2 className="w-5 h-5" />
                   </Button>
@@ -497,7 +504,7 @@ export function LessonForm({
 
         {/* Kanji Mode: Only Kanji List */}
         {isKanjiMode && (
-          <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
+          <Card className="shadow-sm max-md:[--card-spacing:--spacing(3)]">
             <CardHeader>
               <CardTitle className="text-base md:text-xl">
                 Danh sách Hán tự
@@ -517,7 +524,7 @@ export function LessonForm({
               {kanjiFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="rise space-y-4 rounded-2xl border bg-muted/50 p-4 sm:p-5"
+                  className="rise space-y-4 rounded-2xl border bg-muted/50 p-3 sm:p-5"
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
                     <span className="flex items-center gap-2 text-sm font-semibold">
