@@ -124,6 +124,8 @@ export const useStore = create<AppState>((set) => ({
             hanViet: k.hanViet,
             onYomi: k.onYomi,
             kunYomi: k.kunYomi,
+            mnemonic: k.mnemonic,
+            mnemonicTip: k.mnemonicTip,
             examples: k.examples?.map(e => ({
               word: e.word,
               reading: e.reading,
