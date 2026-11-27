@@ -33,8 +33,8 @@ export default function TestConfigDialog({
 
   const isVocab = type === 'vocabulary';
   const title = isVocab
-    ? 'Bài test Từ vựng tổng hợp'
-    : 'Bài test Hán tự tổng hợp';
+    ? 'Bài kiểm tra Từ vựng tổng hợp'
+    : 'Bài kiểm tra Hán tự tổng hợp';
   const themeColor = isVocab
     ? 'border-blue-600 bg-blue-50/70 text-blue-700 dark:bg-blue-950/40 dark:border-blue-500 dark:text-blue-300'
     : 'border-purple-600 bg-purple-50/70 text-purple-700 dark:bg-purple-950/40 dark:border-purple-500 dark:text-purple-300';
@@ -74,7 +74,7 @@ export default function TestConfigDialog({
           {/* Question count selection */}
           <div className="space-y-2.5">
             <Label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-              Kích thước bài test (Số lượng câu)
+              Kích thước bài kiểm tra (Số lượng câu)
             </Label>
             <div className="grid grid-cols-4 gap-2.5">
               {TEST_SIZES.map((s) => {

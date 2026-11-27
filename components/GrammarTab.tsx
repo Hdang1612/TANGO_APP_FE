@@ -17,8 +17,6 @@ import {
 } from '@/components/ui/dialog';
 import {
   PlusCircle,
-  Loader2,
-  BookMarked,
   Edit2,
   Trash2,
   ChevronDown,
@@ -29,6 +27,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Pagination } from '@/components/ui/pagination';
+import { GridSkeleton } from '@/components/GridSkeleton';
+import { EmptyState } from '@/components/EmptyState';
 import { useIsAdmin } from '@/store/useAuthStore';
 
 // ─── Grammar Card ─────────────────────────────────────────────────────────────
@@ -351,7 +351,7 @@ export default function GrammarTab() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Ngữ pháp</h1>
           <p className="text-slate-500 mt-1">
-            Quản lý các mẫu ngữ pháp tiếng Nhật theo nhóm chủ đề.
+            Các mẫu ngữ pháp tiếng Nhật theo nhóm chủ đề.
           </p>
         </div>
         <div className="flex gap-2 flex-wrap" hidden={!isAdmin}>
@@ -376,42 +376,43 @@ export default function GrammarTab() {
       </div>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-          <Loader2 className="w-10 h-10 animate-spin mb-4 text-green-500" />
-          <p>Đang tải ngữ pháp...</p>
-        </div>
+        <GridSkeleton label="Đang tải ngữ pháp..." />
       ) : grammars.length === 0 && grammarGroups.length === 0 ? (
-        /* Empty state */
-        <div className="text-center py-20 bg-slate-50 rounded-xl border border-dashed border-slate-300 dark:bg-slate-900 dark:border-slate-800">
-          <BookMarked className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-slate-700 dark:text-slate-300">
-            Chưa có ngữ pháp nào
-          </h3>
+        <EmptyState
+          glyph="文"
+          glyphClassName="bg-green-50 text-green-600 dark:bg-green-950/50 dark:text-green-400"
+          title="Chưa có ngữ pháp nào"
+          description={
+            isAdmin
+              ? 'Tạo nhóm và thêm các mẫu câu để bắt đầu học.'
+              : 'Mẫu ngữ pháp sẽ xuất hiện ở đây khi được thêm vào.'
+          }
+        >
           {isAdmin && (
-            <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-sm mx-auto">
-              Hãy tạo nhóm ngữ pháp và thêm các mẫu câu để bắt đầu học.
-            </p>
-          )}
-          <div className="flex gap-3 justify-center" hidden={!isAdmin}>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setEditGroup(null);
-                setGroupDialogOpen(true);
-              }}
-              className="gap-2 cursor-pointer"
-            >
-              <FolderPlus className="w-4 h-4" />
-              Tạo nhóm
-            </Button>
-            <Link href="/grammar/create">
-              <Button className="bg-green-600 hover:bg-green-700 text-white gap-2 cursor-pointer">
-                <PlusCircle className="w-4 h-4" />
-                Thêm ngữ pháp
+            <>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => {
+                  setEditGroup(null);
+                  setGroupDialogOpen(true);
+                }}
+              >
+                <FolderPlus className="size-4" />
+                Tạo nhóm
               </Button>
-            </Link>
-          </div>
-        </div>
+              <Link href="/grammar/create">
+                <Button
+                  size="lg"
+                  className="bg-green-600 text-white hover:bg-green-700"
+                >
+                  <PlusCircle className="size-4" />
+                  Thêm ngữ pháp
+                </Button>
+              </Link>
+            </>
+          )}
+        </EmptyState>
       ) : (
         <>
           {/* Controls: view switch and filter */}
@@ -506,7 +507,7 @@ export default function GrammarTab() {
                             </span>
                           )}
                         </div>
-                        <span className="text-xs text-slate-400 bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full ml-1 font-medium">
+                        <span className="text-xs text-slate-600 dark:text-slate-300 bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full ml-1 font-medium">
                           {group.grammars.length}
                         </span>
                       </div>

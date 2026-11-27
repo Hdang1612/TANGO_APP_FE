@@ -478,7 +478,7 @@ export function LessonForm({
                 onClick={() =>
                   appendVocab({ japanese: '', vietnamese: '', hanViet: '' })
                 }
-                className="w-full border-dashed border-2 border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-blue-600 dark:border-slate-700 dark:hover:border-blue-900 dark:hover:bg-slate-900 gap-2 h-12 mt-4 cursor-pointer"
+                className="w-full border-dashed border-2 border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-blue-600 dark:text-blue-400 dark:border-slate-700 dark:hover:border-blue-900 dark:hover:bg-slate-900 gap-2 h-12 mt-4 cursor-pointer"
               >
                 <PlusCircle className="w-5 h-5" />
                 Thêm từ vựng mới
@@ -677,7 +677,7 @@ export function LessonForm({
                     examples: [],
                   })
                 }
-                className="w-full border-dashed border-2 border-slate-200 hover:border-purple-300 hover:bg-purple-50 text-purple-600 dark:border-slate-700 dark:hover:border-purple-900 dark:hover:bg-slate-900 gap-2 h-12 mt-4 cursor-pointer"
+                className="w-full border-dashed border-2 border-slate-200 hover:border-purple-300 hover:bg-purple-50 text-purple-600 dark:text-purple-400 dark:border-slate-700 dark:hover:border-purple-900 dark:hover:bg-slate-900 gap-2 h-12 mt-4 cursor-pointer"
               >
                 <PlusCircle className="w-5 h-5" />
                 Thêm chữ Hán mới

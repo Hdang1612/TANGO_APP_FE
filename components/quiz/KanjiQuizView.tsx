@@ -162,7 +162,7 @@ export function KanjiQuizView({
               <Award className="w-8 h-8" />
             </div>
             <CardTitle className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-              Hoàn thành bài test Hán tự!
+              Hoàn thành bài kiểm tra Hán tự!
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">

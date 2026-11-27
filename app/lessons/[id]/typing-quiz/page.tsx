@@ -353,9 +353,11 @@ export default function TypingQuizPage() {
   if (!lesson) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-in fade-in">
-        <h2 className="text-2xl font-bold text-slate-800">Lesson not found</h2>
+        <h2 className="text-2xl font-bold text-slate-800">
+          Không tìm thấy bài học
+        </h2>
         <Button onClick={() => router.push('/')} variant="outline">
-          Back to Dashboard
+          Về trang chủ
         </Button>
       </div>
     );
@@ -364,7 +366,7 @@ export default function TypingQuizPage() {
   if (words.length < 1) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-in fade-in">
-        <h2 className="text-2xl font-bold text-slate-800">Not enough words</h2>
+        <h2 className="text-2xl font-bold text-slate-800">Chưa đủ từ</h2>
         {isAdmin && (
           <Button
             onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
@@ -412,7 +414,7 @@ export default function TypingQuizPage() {
             <div className="p-8 text-center space-y-5">
               <div className="text-5xl">{emoji}</div>
               <h2 className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-                Typing Quiz Done!
+                Hoàn thành bài gõ từ!
               </h2>
               <div className="flex justify-center">
                 <div className="relative w-36 h-36">
@@ -623,7 +625,7 @@ export default function TypingQuizPage() {
                 {lesson.title}
               </h1>
               <p className="text-purple-500 text-xs mt-0.5 font-medium">
-                ✍️ Typing Quiz
+                ✍️ Gõ từ
               </p>
             </div>
           </div>
@@ -696,9 +698,9 @@ export default function TypingQuizPage() {
                     status === 'correct'
                       ? ' (Đã đúng)'
                       : status === 'wrong'
-                        ? ' (Sai - Click làm lại)'
+                        ? ' (Sai - Bấm để làm lại)'
                         : status === 'skipped'
-                          ? ' (Bỏ qua - Click làm lại)'
+                          ? ' (Bỏ qua - Bấm để làm lại)'
                           : ''
                   }`}
                   className={`relative h-8 w-full rounded-lg text-xs font-bold leading-none flex items-center justify-center select-none transition-colors duration-150 ${navBtnStyle(idx)}`}
@@ -794,7 +796,7 @@ export default function TypingQuizPage() {
                         </strong>
                       </span>
                       <span className="text-[11px] opacity-75 hidden sm:inline">
-                        Nhấn phím bất kỳ hoặc click để qua câu
+                        Nhấn phím bất kỳ hoặc bấm để qua câu
                       </span>
                     </div>
 
@@ -903,12 +905,12 @@ export default function TypingQuizPage() {
               </div>
             </div>
 
-            <p className="mt-3 text-center text-xs text-slate-400 dark:text-slate-600">
+            <p className="mt-3 text-center text-xs text-slate-400 dark:text-slate-400">
               Nhấn{' '}
               <kbd className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-mono text-[10px]">
                 Enter
               </kbd>{' '}
-              để xác nhận · contain · nhập lại sau khi sai
+              để xác nhận · chấp nhận gần đúng · nhập lại sau khi sai
             </p>
           </div>
         </div>

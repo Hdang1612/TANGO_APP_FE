@@ -11,9 +11,9 @@ import { api } from '@/lib/api';
 
 const getErrorMessage = (error: unknown, fallback: string): string => {
   if (axios.isAxiosError(error)) {
-    return error.response?.data?.message || error.message || fallback;
+    return error.response?.data?.message || fallback;
   }
-  return error instanceof Error ? error.message : fallback;
+  return fallback;
 };
 
 export interface FetchGrammarsParams {

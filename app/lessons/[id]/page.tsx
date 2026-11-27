@@ -47,7 +47,7 @@ export default function LessonOverviewPage() {
   if (isLoading || !lesson) {
     return (
       <div className="flex items-center justify-center py-20 text-slate-400">
-        <p>Loading lesson...</p>
+        <p>Đang tải bài học...</p>
       </div>
     );
   }
@@ -75,9 +75,9 @@ export default function LessonOverviewPage() {
             href={`/lessons/${lesson.id}/study`}
             className="flex-1 sm:flex-none"
           >
-            <Button className="w-full bg-slate-900 hover:bg-slate-800 text-white gap-2">
+            <Button className="w-full bg-slate-900 hover:bg-slate-800 text-white dark:bg-blue-600 dark:hover:bg-blue-700 gap-2">
               <Presentation className="w-4 h-4" />
-              Flashcards
+              Flashcard
             </Button>
           </Link>
           <Link
@@ -86,7 +86,7 @@ export default function LessonOverviewPage() {
           >
             <Button variant="outline" className="w-full gap-2">
               <BookOpen className="w-4 h-4" />
-              Quiz
+              Trắc nghiệm
             </Button>
           </Link>
           <Link
@@ -98,7 +98,7 @@ export default function LessonOverviewPage() {
               className="w-full gap-2 border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 dark:border-purple-800 dark:text-purple-400 dark:hover:bg-purple-950/50"
             >
               <PenLine className="w-4 h-4" />
-              Typing Quiz
+              Gõ từ
             </Button>
           </Link>
         </div>
@@ -107,21 +107,21 @@ export default function LessonOverviewPage() {
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium">
           <Layers className="w-5 h-5 text-blue-500" />
-          Vocabulary List ({lesson.vocabularies?.length || 0} words)
+          Danh sách từ vựng ({lesson.vocabularies?.length || 0} từ)
         </div>
 
         {lesson.vocabularies?.length === 0 ? (
           <div className="p-8 text-center text-slate-500">
-            No vocabulary in this lesson yet.
+            Bài học này chưa có từ vựng.
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-16 text-center">#</TableHead>
-                <TableHead>Japanese</TableHead>
-                <TableHead>Sino-Vietnamese</TableHead>
-                <TableHead>Vietnamese</TableHead>
+                <TableHead>Tiếng Nhật</TableHead>
+                <TableHead>Hán Việt</TableHead>
+                <TableHead>Nghĩa</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -152,16 +152,16 @@ export default function LessonOverviewPage() {
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
           <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium">
             <Layers className="w-5 h-5 text-purple-500" />
-            Kanji List ({lesson.kanjis.length} kanjis)
+            Danh sách Hán tự ({lesson.kanjis.length} chữ)
           </div>
 
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-16 text-center">#</TableHead>
-                <TableHead>Kanji</TableHead>
-                <TableHead>Sino-Vietnamese</TableHead>
-                <TableHead>Meaning</TableHead>
+                <TableHead>Chữ Hán</TableHead>
+                <TableHead>Hán Việt</TableHead>
+                <TableHead>Nghĩa</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -187,7 +187,7 @@ export default function LessonOverviewPage() {
                     {kanji.examples && kanji.examples.length > 0 && (
                       <div className="mt-4 space-y-2">
                         <div className="text-sm font-semibold text-slate-500 mb-1">
-                          Examples:
+                          Ví dụ:
                         </div>
                         {kanji.examples.map((ex, exIdx) => (
                           <div
@@ -220,7 +220,7 @@ export default function LessonOverviewPage() {
                     ).length > 0 && (
                       <div className="mt-4 space-y-2">
                         <div className="text-sm font-semibold text-slate-500 mb-1">
-                          Related Words in Lesson:
+                          Từ liên quan trong bài:
                         </div>
                         {lesson.vocabularies
                           .filter((v) => v.japanese.includes(kanji.character))

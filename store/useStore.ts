@@ -40,9 +40,9 @@ interface AppState {
 
 const getErrorMessage = (error: unknown, fallback: string): string => {
   if (axios.isAxiosError(error)) {
-    return error.response?.data?.message || error.message || fallback;
+    return error.response?.data?.message || fallback;
   }
-  return error instanceof Error ? error.message : fallback;
+  return fallback;
 };
 
 export const useStore = create<AppState>((set) => ({
@@ -88,7 +88,10 @@ export const useStore = create<AppState>((set) => ({
         return data;
       }
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, 'Failed to fetch lessons');
+      const errorMessage = getErrorMessage(
+        error,
+        'Không tải được danh sách bài học',
+      );
       set({ error: errorMessage, isLoading: false });
       toast.error(errorMessage);
       throw error;
@@ -114,7 +117,7 @@ export const useStore = create<AppState>((set) => ({
       });
       return data;
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, 'Failed to fetch lesson');
+      const errorMessage = getErrorMessage(error, 'Không tải được bài học');
       set({ error: errorMessage, isLoading: false });
       return null;
     }
@@ -150,9 +153,9 @@ export const useStore = create<AppState>((set) => ({
       });
       const newLesson = response.data;
       set((state) => ({ lessons: [...state.lessons, newLesson] }));
-      toast.success('Lesson created successfully!');
+      toast.success('Đã tạo bài học');
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, 'Failed to create lesson');
+      const errorMessage = getErrorMessage(error, 'Tạo bài học thất bại');
       console.error(error);
       toast.error(errorMessage);
       throw error;
@@ -168,9 +171,9 @@ export const useStore = create<AppState>((set) => ({
           lesson.id === id ? updatedLesson : lesson,
         ),
       }));
-      toast.success('Lesson updated successfully!');
+      toast.success('Đã cập nhật bài học');
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, 'Failed to update lesson');
+      const errorMessage = getErrorMessage(error, 'Cập nhật bài học thất bại');
       console.error(error);
       toast.error(errorMessage);
       throw error;
@@ -183,9 +186,9 @@ export const useStore = create<AppState>((set) => ({
       set((state) => ({
         lessons: state.lessons.filter((lesson) => lesson.id !== id),
       }));
-      toast.success('Lesson deleted successfully!');
+      toast.success('Đã xóa bài học');
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, 'Failed to delete lesson');
+      const errorMessage = getErrorMessage(error, 'Xóa bài học thất bại');
       console.error(error);
       toast.error(errorMessage);
     }
@@ -204,7 +207,7 @@ export const useStore = create<AppState>((set) => ({
     } catch (error: unknown) {
       const errorMessage = getErrorMessage(
         error,
-        'Failed to fetch test vocabularies',
+        'Không tải được từ vựng cho bài kiểm tra',
       );
       toast.error(errorMessage);
       throw error;
@@ -221,7 +224,7 @@ export const useStore = create<AppState>((set) => ({
     } catch (error: unknown) {
       const errorMessage = getErrorMessage(
         error,
-        'Failed to fetch test kanjis',
+        'Không tải được Hán tự cho bài kiểm tra',
       );
       toast.error(errorMessage);
       throw error;
