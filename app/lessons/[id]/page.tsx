@@ -21,6 +21,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Lesson } from '@/types';
+import { SpeakButton } from '@/components/SpeakButton';
+import { readingSpeechText, vocabularySpeechText } from '@/lib/speech';
 
 export default function LessonOverviewPage() {
   const params = useParams();
@@ -130,6 +132,10 @@ export default function LessonOverviewPage() {
                   </TableCell>
                   <TableCell className="font-semibold text-lg">
                     {vocab.japanese}
+                    <SpeakButton
+                      text={vocabularySpeechText(vocab.japanese)}
+                      className="ml-2 align-middle"
+                    />
                   </TableCell>
                   <TableCell className="text-slate-600 dark:text-slate-400">
                     {vocab.hanViet || '-'}
@@ -199,6 +205,10 @@ export default function LessonOverviewPage() {
                             <span className="text-slate-700 dark:text-slate-300">
                               {ex.meaning}
                             </span>
+                            <SpeakButton
+                              text={readingSpeechText(ex.reading || ex.word)}
+                              className="ml-auto"
+                            />
                           </div>
                         ))}
                       </div>

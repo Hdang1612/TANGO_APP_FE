@@ -5,13 +5,9 @@ import { useParams, useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  ArrowLeft,
-  Presentation,
-  BookOpen,
-  Volume2,
-  Edit2,
-} from 'lucide-react';
+import { ArrowLeft, Presentation, BookOpen, Edit2 } from 'lucide-react';
+import { SpeakButton } from '@/components/SpeakButton';
+import { readingSpeechText } from '@/lib/speech';
 
 export default function KanjiLessonDetailPage() {
   const params = useParams();
@@ -136,24 +132,24 @@ export default function KanjiLessonDetailPage() {
                 <div className="flex flex-wrap gap-3">
                   {kanji.onYomi && (
                     <div className="flex items-center gap-1.5 bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900 rounded-lg px-3 py-1.5">
-                      <Volume2 className="w-3.5 h-3.5 text-orange-500" />
                       <span className="text-xs font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wide mr-1">
                         On
                       </span>
                       <span className="text-sm font-bold text-orange-800 dark:text-orange-300">
                         {kanji.onYomi}
                       </span>
+                      <SpeakButton text={readingSpeechText(kanji.onYomi)} />
                     </div>
                   )}
                   {kanji.kunYomi && (
                     <div className="flex items-center gap-1.5 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg px-3 py-1.5">
-                      <Volume2 className="w-3.5 h-3.5 text-green-500" />
                       <span className="text-xs font-semibold text-green-600 dark:text-green-400 uppercase tracking-wide mr-1">
                         Kun
                       </span>
                       <span className="text-sm font-bold text-green-800 dark:text-green-300">
                         {kanji.kunYomi}
                       </span>
+                      <SpeakButton text={readingSpeechText(kanji.kunYomi)} />
                     </div>
                   )}
                 </div>
@@ -207,6 +203,10 @@ export default function KanjiLessonDetailPage() {
                           <span className="text-slate-600 dark:text-slate-300">
                             {ex.meaning}
                           </span>
+                          <SpeakButton
+                            text={readingSpeechText(ex.reading || ex.word)}
+                            className="ml-auto"
+                          />
                         </div>
                       ))}
                     </div>

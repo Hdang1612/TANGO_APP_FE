@@ -6,6 +6,8 @@ import { useStore } from '@/store/useStore';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
 import Link from 'next/link';
+import { SpeakButton } from '@/components/SpeakButton';
+import { readingSpeechText } from '@/lib/speech';
 
 export default function KanjiFlashcardsPage() {
   const params = useParams();
@@ -183,6 +185,10 @@ export default function KanjiFlashcardsPage() {
                   <span className="text-xl font-bold text-orange-800 dark:text-orange-300">
                     {currentCard.onYomi}
                   </span>
+                  <SpeakButton
+                    text={readingSpeechText(currentCard.onYomi)}
+                    className="text-lg mt-1"
+                  />
                 </div>
               )}
               {currentCard.kunYomi && (
@@ -193,6 +199,10 @@ export default function KanjiFlashcardsPage() {
                   <span className="text-xl font-bold text-green-800 dark:text-green-300">
                     {currentCard.kunYomi}
                   </span>
+                  <SpeakButton
+                    text={readingSpeechText(currentCard.kunYomi)}
+                    className="text-lg mt-1"
+                  />
                 </div>
               )}
             </div>

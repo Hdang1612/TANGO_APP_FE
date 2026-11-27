@@ -6,6 +6,8 @@ import { useStore } from '@/store/useStore';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
 import Link from 'next/link';
+import { SpeakButton } from '@/components/SpeakButton';
+import { vocabularySpeechText } from '@/lib/speech';
 
 export default function StudyFlashcardsPage() {
   const params = useParams();
@@ -159,6 +161,10 @@ export default function StudyFlashcardsPage() {
             >
               {currentCard.frontText}
             </div>
+            <SpeakButton
+              text={vocabularySpeechText(currentCard.frontText)}
+              className="text-3xl"
+            />
             {currentCard.subText && (
               <div className="text-xl md:text-2xl text-slate-500 dark:text-slate-400 mt-2 font-medium tracking-wide">
                 [{currentCard.subText}]
