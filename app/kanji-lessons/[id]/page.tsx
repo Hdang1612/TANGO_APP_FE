@@ -79,7 +79,7 @@ export default function KanjiLessonDetailPage() {
             href={`/kanji-lessons/${lesson.id}/study`}
             className="flex-1 sm:flex-none"
           >
-            <Button className="w-full bg-purple-900 hover:bg-purple-800 text-white gap-2 cursor-pointer">
+            <Button className="w-full bg-purple-900 hover:bg-purple-800 text-white dark:bg-purple-600 dark:hover:bg-purple-700 gap-2 cursor-pointer">
               <Presentation className="w-4 h-4" />
               Flashcard
             </Button>
@@ -93,7 +93,7 @@ export default function KanjiLessonDetailPage() {
               className="w-full gap-2 border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 dark:border-purple-800 dark:text-purple-400 dark:hover:bg-purple-950/50 cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
-              Quiz
+              Trắc nghiệm
             </Button>
           </Link>
         </div>

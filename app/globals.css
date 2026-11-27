@@ -7,7 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans:
+    var(--font-inter), var(--font-japanese), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -48,31 +49,94 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Bảng màu của app. Tên lớp giữ nguyên của Tailwind, giá trị đổi theo theme:
+ * slate = nền và chữ, blue = từ vựng, green = ngữ pháp, purple = Hán tự.
+ * Sáng là "Sakura".
+ */
+@theme {
+  --color-slate-50: #fdf7f9;
+  --color-slate-100: #faedf1;
+  --color-slate-200: #f3dae2;
+  --color-slate-300: #e3c2cd;
+  --color-slate-400: #9c7683;
+  --color-slate-500: #8a6672;
+  --color-slate-600: #705260;
+  --color-slate-700: #5b3f4b;
+  --color-slate-800: #4a2f39;
+  --color-slate-900: #43242f;
+  --color-slate-950: #2a141c;
+  --color-blue-50: #fff0f4;
+  --color-blue-100: #fcdfe7;
+  --color-blue-200: #f8c0d0;
+  --color-blue-300: #f198b2;
+  --color-blue-400: #e46c90;
+  --color-blue-500: #d4547e;
+  --color-blue-600: #c4456f;
+  --color-blue-700: #a23258;
+  --color-blue-800: #862b4a;
+  --color-blue-900: #702741;
+  --color-blue-950: #431122;
+  --color-green-50: #f1f7ee;
+  --color-green-100: #e0eeda;
+  --color-green-200: #c3ddb8;
+  --color-green-300: #9cc58d;
+  --color-green-400: #77aa68;
+  --color-green-500: #5f9350;
+  --color-green-600: #4e7d4a;
+  --color-green-700: #3f6539;
+  --color-green-800: #345130;
+  --color-green-900: #2c432a;
+  --color-green-950: #152414;
+  --color-purple-50: #f8f1fb;
+  --color-purple-100: #f0e1f6;
+  --color-purple-200: #e1c4ed;
+  --color-purple-300: #cc9ddf;
+  --color-purple-400: #b172cb;
+  --color-purple-500: #9a55b5;
+  --color-purple-600: #864399;
+  --color-purple-700: #70367f;
+  --color-purple-800: #5d2f69;
+  --color-purple-900: #4e2957;
+  --color-purple-950: #31123a;
+  --color-indigo-50: #f3f1fc;
+  --color-indigo-100: #e8e4f9;
+  --color-indigo-200: #d3ccf2;
+  --color-indigo-300: #b6aae7;
+  --color-indigo-400: #9784d8;
+  --color-indigo-500: #8069cb;
+  --color-indigo-600: #6a50b5;
+  --color-indigo-700: #584096;
+  --color-indigo-800: #49377c;
+  --color-indigo-900: #3c2f63;
+  --color-indigo-950: #251c40;
+}
+
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #fff3f6;
+  --foreground: #43242f;
+  --card: #ffffff;
+  --card-foreground: #43242f;
+  --popover: #ffffff;
+  --popover-foreground: #43242f;
+  --primary: #c4456f;
+  --primary-foreground: #ffffff;
+  --secondary: #fcdfe7;
+  --secondary-foreground: #702741;
+  --muted: #faedf1;
+  --muted-foreground: #8a6672;
+  --accent: #fce8ee;
+  --accent-foreground: #43242f;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #f6d5df;
+  --input: #f0c9d5;
+  --ring: #e46c90;
+  --radius: 0.75rem;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -81,27 +145,28 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #12122a;
+  --foreground: #f2f1ff;
+  --card: #1d1d3d;
+  --card-foreground: #f2f1ff;
+  --popover: #232349;
+  --popover-foreground: #f2f1ff;
+  --primary: #8b7cff;
+  --primary-foreground: #12122a;
+  --secondary: #2d2d55;
+  --secondary-foreground: #f2f1ff;
+  --muted: #26264a;
+  --muted-foreground: #a9a7d0;
+  --accent: #2d2d55;
+  --accent-foreground: #f2f1ff;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: #34345e;
+  --input: #44447a;
+  --ring: #8b7cff;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -115,6 +180,64 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  /* Đêm Tokyo: tím, xanh ngọc, hồng neon */
+  --color-slate-50: #f2f1ff;
+  --color-slate-100: #ebeafb;
+  --color-slate-200: #deddf3;
+  --color-slate-300: #c9c8e6;
+  --color-slate-400: #a9a7d0;
+  --color-slate-500: #8785b3;
+  --color-slate-600: #55558a;
+  --color-slate-700: #3f3f6e;
+  --color-slate-800: #2d2d55;
+  --color-slate-900: #1d1d3d;
+  --color-slate-950: #12122a;
+  --color-blue-50: #f1efff;
+  --color-blue-100: #e4e0ff;
+  --color-blue-200: #ccc5ff;
+  --color-blue-300: #afa4ff;
+  --color-blue-400: #9c8fff;
+  --color-blue-500: #8b7cff;
+  --color-blue-600: #6d5ae0;
+  --color-blue-700: #5846c0;
+  --color-blue-800: #433595;
+  --color-blue-900: #312a6b;
+  --color-blue-950: #201c48;
+  --color-green-50: #e6fffb;
+  --color-green-100: #c5fbf4;
+  --color-green-200: #94f5ea;
+  --color-green-300: #62ecdd;
+  --color-green-400: #3fe0d0;
+  --color-green-500: #20bfb1;
+  --color-green-600: #0f8077;
+  --color-green-700: #0e675f;
+  --color-green-800: #0f524d;
+  --color-green-900: #10403d;
+  --color-green-950: #08282a;
+  --color-purple-50: #fff0fc;
+  --color-purple-100: #ffddf7;
+  --color-purple-200: #ffbdef;
+  --color-purple-300: #fa99e2;
+  --color-purple-400: #f07fd4;
+  --color-purple-500: #d95cbb;
+  --color-purple-600: #b0409a;
+  --color-purple-700: #8e337d;
+  --color-purple-800: #6f2962;
+  --color-purple-900: #54214b;
+  --color-purple-950: #35102f;
+  --color-indigo-50: #f1efff;
+  --color-indigo-100: #e4e0ff;
+  --color-indigo-200: #ccc5ff;
+  --color-indigo-300: #afa4ff;
+  --color-indigo-400: #9c8fff;
+  --color-indigo-500: #8b7cff;
+  --color-indigo-600: #6d5ae0;
+  --color-indigo-700: #5846c0;
+  --color-indigo-800: #433595;
+  --color-indigo-900: #312a6b;
+  --color-indigo-950: #201c48;
 }
 
 @layer base {
@@ -127,4 +250,127 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Chuyển trang mờ dần */
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.page-fade {
+  animation: page-fade 0.25s ease-out;
+}
+
+/* Thẻ bấm được thì nhấc lên khi rê chuột, lún xuống khi chạm */
+[data-slot='card'].cursor-pointer {
+  transition:
+    translate 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+[data-slot='card'].cursor-pointer:hover {
+  translate: 0 -3px;
+}
+
+[data-slot='card'].cursor-pointer:active {
+  translate: 0 0;
+}
+
+/* Tôn trọng cài đặt giảm chuyển động. Vòng xoay chờ vẫn chạy. */
+@media (prefers-reduced-motion: reduce) {
+  .page-fade,
+  .rise,
+  .stamp,
+  .card-in-next,
+  .card-in-prev,
+  .animate-in,
+  .animate-out,
+  .tq-card-enter,
+  .tq-card-exit,
+  .tq-shake,
+  .tq-pop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Thẻ trượt lên khi xuất hiện */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.rise {
+  animation: rise 0.4s ease-out backwards;
+}
+
+/* Chỉ hiện nếu phải chờ lâu */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.appear-late {
+  animation: appear 0.5s ease-out 5s backwards;
+}
+
+/* Máy có chuột: nút sửa, xóa hiện khi rê. Máy cảm ứng: luôn hiện */
+@media (hover: hover) {
+  .card-actions {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .group:hover .card-actions,
+  .card-actions:focus-within {
+    opacity: 1;
+  }
+}
+
+/* Flashcard trượt vào theo hướng chuyển */
+@keyframes card-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(70px) rotate(2deg);
+  }
+}
+
+@keyframes card-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-70px) rotate(-2deg);
+  }
+}
+
+.card-in-next {
+  animation: card-from-right 0.3s ease-out;
+}
+
+.card-in-prev {
+  animation: card-from-left 0.3s ease-out;
+}
+
+/* Đóng dấu khi hoàn thành */
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-30deg);
+  }
+}
+
+.stamp {
+  rotate: -12deg;
+  animation: stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.25s backwards;
 }

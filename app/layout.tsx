@@ -1,19 +1,31 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Zen_Maru_Gothic } from 'next/font/google';
 import Link from 'next/link';
 import { Toaster } from '@/components/ui/sonner';
 import { GlobalLoadingOverlay } from '@/components/GlobalLoadingOverlay';
 import { AuthButton } from '@/components/AuthButton';
 import { AuthGate } from '@/components/AuthGate';
+import { BottomNav } from '@/components/BottomNav';
+import { ThemeProvider } from '@/components/ThemeProvider';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import './globals.css';
 
 const inter = Inter({
   subsets: ['latin', 'vietnamese'],
+  variable: '--font-inter',
+});
+
+// Inter không có kana, kanji nên trình duyệt tự lấy chữ Nhật từ font này
+const japanese = Zen_Maru_Gothic({
+  // Chỉ lấy 2 độ đậm: mỗi độ đậm là hơn 100 file font phải tải lúc build
+  weight: ['500', '700'],
+  preload: false,
+  variable: '--font-japanese',
 });
 
 export const metadata: Metadata = {
   title: 'Tango',
-  description: 'Learn Japanese Vocabulary',
+  description: 'Học từ vựng, Hán tự và ngữ pháp tiếng Nhật',
 };
 
 export default function RootLayout({
@@ -22,26 +34,43 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body
-        className={`${inter.className} min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50`}
-      >
-        <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur dark:bg-slate-950/80">
-          <div className="container mx-auto flex h-16 items-center justify-between px-4">
-            <Link
-              href="/"
-              className="flex items-center gap-2 font-black text-2xl uppercase tracking-widest text-slate-900 dark:text-white hover:opacity-80 transition-opacity cursor-pointer"
-            >
-              <span>TANGO</span>
-            </Link>
-            <AuthButton />
-          </div>
-        </header>
-        <main className="flex-1 container mx-auto p-4 md:p-6 lg:p-8">
-          <AuthGate>{children}</AuthGate>
-        </main>
-        <GlobalLoadingOverlay />
-        <Toaster />
+    <html
+      lang="vi"
+      className={`h-full antialiased ${inter.variable} ${japanese.variable}`}
+      // next-themes gắn class theme trước khi React chạy
+      suppressHydrationWarning
+    >
+      <body className="min-h-full flex flex-col">
+        <ThemeProvider>
+          <header className="sticky top-0 z-50 w-full border-b bg-card/80 backdrop-blur">
+            <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-4">
+              <Link
+                href="/"
+                className="group flex items-center gap-2.5 transition-opacity hover:opacity-85 cursor-pointer"
+              >
+                <span
+                  aria-hidden
+                  className="flex size-9 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground transition-transform duration-300 group-hover:-rotate-8"
+                >
+                  語
+                </span>
+                <span className="text-xl font-black uppercase tracking-widest">
+                  Tango
+                </span>
+              </Link>
+              <div className="flex items-center gap-1.5">
+                <ThemeToggle />
+                <AuthButton />
+              </div>
+            </div>
+          </header>
+          <main className="flex-1 container mx-auto p-4 md:p-6 lg:p-8">
+            <AuthGate>{children}</AuthGate>
+          </main>
+          <BottomNav />
+          <GlobalLoadingOverlay />
+          <Toaster mobileOffset={{ bottom: 88 }} />
+        </ThemeProvider>
       </body>
     </html>
   );
