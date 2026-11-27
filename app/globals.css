@@ -286,10 +286,10 @@
   .stamp,
   .card-in-next,
   .card-in-prev,
+  .pop,
+  .confetti,
   .animate-in,
   .animate-out,
-  .tq-card-enter,
-  .tq-card-exit,
   .tq-shake,
   .tq-pop {
     animation-duration: 0.01ms !important;
@@ -373,4 +373,72 @@
 .stamp {
   rotate: -12deg;
   animation: stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.25s backwards;
+}
+
+/* Quiz: nảy khi đúng, rung khi sai, đồng hồ đếm ngược, pháo giấy */
+@keyframes tq-pop {
+  40% {
+    transform: scale(1.06);
+  }
+  70% {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes tq-shake {
+  18% {
+    transform: translateX(-10px);
+  }
+  36% {
+    transform: translateX(10px);
+  }
+  54% {
+    transform: translateX(-7px);
+  }
+  72% {
+    transform: translateX(7px);
+  }
+  88% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes countdown {
+  to {
+    width: 0;
+  }
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(720deg);
+  }
+}
+
+.pop {
+  animation: tq-pop 0.4s ease-out;
+}
+
+.tq-shake {
+  animation: tq-shake 0.45s ease-in-out;
+}
+
+.countdown {
+  width: 100%;
+  animation: countdown linear forwards;
+}
+
+.confetti span {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-fall ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
 }

@@ -87,7 +87,8 @@ export function JapaneseInput({
             // Soạn xong mới chuyển (Unikey, ibus...)
             handleChange(e.currentTarget);
           }}
-          className={cn('w-full pr-14', className)}
+          // pr-14 đặt sau để chữ không chui dưới nút あ
+          className={cn('w-full', className, 'pr-14')}
         />
         <button
           type="button"
