@@ -1,8 +1,13 @@
-import { create } from "zustand";
-import { Grammar, GrammarGroup, PaginationMeta, PaginatedResponse } from "@/types";
-import { toast } from "sonner";
-import axios from "axios";
-import { api } from "@/lib/api";
+import { create } from 'zustand';
+import {
+  Grammar,
+  GrammarGroup,
+  PaginationMeta,
+  PaginatedResponse,
+} from '@/types';
+import { toast } from 'sonner';
+import axios from 'axios';
+import { api } from '@/lib/api';
 
 const getErrorMessage = (error: unknown, fallback: string): string => {
   if (axios.isAxiosError(error)) {
@@ -26,14 +31,27 @@ interface GrammarState {
 
   // Groups
   fetchGrammarGroups: () => Promise<void>;
-  createGrammarGroup: (data: { name: string; description?: string }) => Promise<GrammarGroup>;
-  updateGrammarGroup: (id: string, data: { name?: string; description?: string }) => Promise<void>;
+  createGrammarGroup: (data: {
+    name: string;
+    description?: string;
+  }) => Promise<GrammarGroup>;
+  updateGrammarGroup: (
+    id: string,
+    data: { name?: string; description?: string },
+  ) => Promise<void>;
   deleteGrammarGroup: (id: string) => Promise<void>;
 
   // Grammars
-  fetchGrammars: (params?: FetchGrammarsParams) => Promise<PaginatedResponse<Grammar> | Grammar[]>;
-  createGrammar: (data: Omit<Grammar, "id" | "createdAt" | "updatedAt" | "group">) => Promise<Grammar>;
-  updateGrammar: (id: string, data: Partial<Omit<Grammar, "id" | "createdAt" | "updatedAt" | "group">>) => Promise<void>;
+  fetchGrammars: (
+    params?: FetchGrammarsParams,
+  ) => Promise<PaginatedResponse<Grammar> | Grammar[]>;
+  createGrammar: (
+    data: Omit<Grammar, 'id' | 'createdAt' | 'updatedAt' | 'group'>,
+  ) => Promise<Grammar>;
+  updateGrammar: (
+    id: string,
+    data: Partial<Omit<Grammar, 'id' | 'createdAt' | 'updatedAt' | 'group'>>,
+  ) => Promise<void>;
   deleteGrammar: (id: string) => Promise<void>;
 }
 
@@ -50,8 +68,10 @@ export const useGrammarStore = create<GrammarState>((set) => ({
     set({ isLoading: true, error: null });
     try {
       const [groupsRes, grammarsRes] = await Promise.all([
-        api.get<GrammarGroup[] | PaginatedResponse<GrammarGroup>>("/grammar-groups"),
-        api.get<Grammar[] | PaginatedResponse<Grammar>>("/grammars"),
+        api.get<GrammarGroup[] | PaginatedResponse<GrammarGroup>>(
+          '/grammar-groups',
+        ),
+        api.get<Grammar[] | PaginatedResponse<Grammar>>('/grammars'),
       ]);
 
       const groups = Array.isArray(groupsRes.data)
@@ -81,7 +101,7 @@ export const useGrammarStore = create<GrammarState>((set) => ({
         isLoading: false,
       });
     } catch (error) {
-      const msg = getErrorMessage(error, "Không thể tải ngữ pháp");
+      const msg = getErrorMessage(error, 'Không thể tải ngữ pháp');
       set({ error: msg, isLoading: false });
       toast.error(msg);
     }
@@ -89,15 +109,15 @@ export const useGrammarStore = create<GrammarState>((set) => ({
 
   createGrammarGroup: async (data) => {
     try {
-      const res = await api.post<GrammarGroup>("/grammar-groups", data);
+      const res = await api.post<GrammarGroup>('/grammar-groups', data);
       const group = res.data;
       set((state) => ({
         grammarGroups: [...state.grammarGroups, { ...group, grammars: [] }],
       }));
-      toast.success("Đã tạo nhóm ngữ pháp!");
+      toast.success('Đã tạo nhóm ngữ pháp!');
       return group;
     } catch (error) {
-      toast.error(getErrorMessage(error, "Tạo nhóm thất bại"));
+      toast.error(getErrorMessage(error, 'Tạo nhóm thất bại'));
       throw error;
     }
   },
@@ -108,12 +128,12 @@ export const useGrammarStore = create<GrammarState>((set) => ({
       const updated = res.data;
       set((state) => ({
         grammarGroups: state.grammarGroups.map((g) =>
-          g.id === id ? { ...g, ...updated } : g
+          g.id === id ? { ...g, ...updated } : g,
         ),
       }));
-      toast.success("Đã cập nhật nhóm ngữ pháp!");
+      toast.success('Đã cập nhật nhóm ngữ pháp!');
     } catch (error) {
-      toast.error(getErrorMessage(error, "Cập nhật nhóm thất bại"));
+      toast.error(getErrorMessage(error, 'Cập nhật nhóm thất bại'));
       throw error;
     }
   },
@@ -124,12 +144,14 @@ export const useGrammarStore = create<GrammarState>((set) => ({
       set((state) => ({
         grammarGroups: state.grammarGroups.filter((g) => g.id !== id),
         grammars: state.grammars.map((gr) =>
-          gr.groupId === id ? { ...gr, groupId: undefined, group: undefined } : gr
+          gr.groupId === id
+            ? { ...gr, groupId: undefined, group: undefined }
+            : gr,
         ),
       }));
-      toast.success("Đã xóa nhóm ngữ pháp!");
+      toast.success('Đã xóa nhóm ngữ pháp!');
     } catch (error) {
-      toast.error(getErrorMessage(error, "Xóa nhóm thất bại"));
+      toast.error(getErrorMessage(error, 'Xóa nhóm thất bại'));
       throw error;
     }
   },
@@ -138,9 +160,12 @@ export const useGrammarStore = create<GrammarState>((set) => ({
 
   fetchGrammars: async (params?: FetchGrammarsParams) => {
     try {
-      const res = await api.get<PaginatedResponse<Grammar> | Grammar[]>("/grammars", {
-        params,
-      });
+      const res = await api.get<PaginatedResponse<Grammar> | Grammar[]>(
+        '/grammars',
+        {
+          params,
+        },
+      );
       const data = res.data;
       if (Array.isArray(data)) {
         set({
@@ -166,28 +191,28 @@ export const useGrammarStore = create<GrammarState>((set) => ({
         return data;
       }
     } catch (error) {
-      toast.error(getErrorMessage(error, "Không thể tải danh sách ngữ pháp"));
+      toast.error(getErrorMessage(error, 'Không thể tải danh sách ngữ pháp'));
       throw error;
     }
   },
 
   createGrammar: async (data) => {
     try {
-      const res = await api.post<Grammar>("/grammars", data);
+      const res = await api.post<Grammar>('/grammars', data);
       const grammar = res.data;
       set((state) => {
         const newGrammars = [...state.grammars, grammar];
         const newGroups = state.grammarGroups.map((g) =>
           g.id === grammar.groupId
             ? { ...g, grammars: [...g.grammars, grammar] }
-            : g
+            : g,
         );
         return { grammars: newGrammars, grammarGroups: newGroups };
       });
-      toast.success("Đã thêm ngữ pháp mới!");
+      toast.success('Đã thêm ngữ pháp mới!');
       return grammar;
     } catch (error) {
-      toast.error(getErrorMessage(error, "Thêm ngữ pháp thất bại"));
+      toast.error(getErrorMessage(error, 'Thêm ngữ pháp thất bại'));
       throw error;
     }
   },
@@ -197,16 +222,18 @@ export const useGrammarStore = create<GrammarState>((set) => ({
       const res = await api.patch<Grammar>(`/grammars/${id}`, data);
       const updated = res.data;
       set((state) => {
-        const newGrammars = state.grammars.map((g) => (g.id === id ? updated : g));
+        const newGrammars = state.grammars.map((g) =>
+          g.id === id ? updated : g,
+        );
         const newGroups = state.grammarGroups.map((group) => ({
           ...group,
           grammars: group.grammars.map((g) => (g.id === id ? updated : g)),
         }));
         return { grammars: newGrammars, grammarGroups: newGroups };
       });
-      toast.success("Đã cập nhật ngữ pháp!");
+      toast.success('Đã cập nhật ngữ pháp!');
     } catch (error) {
-      toast.error(getErrorMessage(error, "Cập nhật ngữ pháp thất bại"));
+      toast.error(getErrorMessage(error, 'Cập nhật ngữ pháp thất bại'));
       throw error;
     }
   },
@@ -222,9 +249,9 @@ export const useGrammarStore = create<GrammarState>((set) => ({
         }));
         return { grammars: newGrammars, grammarGroups: newGroups };
       });
-      toast.success("Đã xóa ngữ pháp!");
+      toast.success('Đã xóa ngữ pháp!');
     } catch (error) {
-      toast.error(getErrorMessage(error, "Xóa ngữ pháp thất bại"));
+      toast.error(getErrorMessage(error, 'Xóa ngữ pháp thất bại'));
       throw error;
     }
   },

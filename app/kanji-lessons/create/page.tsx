@@ -34,11 +34,11 @@ export default function CreateKanjiLessonPage() {
   };
 
   return (
-    <LessonForm 
+    <LessonForm
       mode="kanji"
       pageTitle="Tạo bài học Hán tự mới"
       pageDescription="Thêm chủ đề và danh sách các chữ Hán cần học."
-      onSubmit={onSubmit} 
+      onSubmit={onSubmit}
       backHref="/kanji-lessons"
     />
   );

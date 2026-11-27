@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -13,15 +13,15 @@ import {
   EyeOff,
   SkipForward,
   Award,
-} from "lucide-react";
-import Link from "next/link";
-import { Vocabulary } from "@/types";
+} from 'lucide-react';
+import Link from 'next/link';
+import { Vocabulary } from '@/types';
 
 interface Question {
   word: Vocabulary;
 }
 
-type QuestionStatus = "pending" | "correct" | "wrong" | "skipped";
+type QuestionStatus = 'pending' | 'correct' | 'wrong' | 'skipped';
 
 interface HistoryRecord {
   index: number;
@@ -29,7 +29,7 @@ interface HistoryRecord {
   userAnswer: string;
 }
 
-type FeedbackState = "idle" | "correct" | "wrong" | "skipped";
+type FeedbackState = 'idle' | 'correct' | 'wrong' | 'skipped';
 
 interface VocabularyTypingQuizViewProps {
   words: Vocabulary[];
@@ -41,16 +41,16 @@ interface VocabularyTypingQuizViewProps {
 
 export function VocabularyTypingQuizView({
   words,
-  title = "Bài kiểm tra Từ vựng",
-  subtitle = "Gõ từ vựng tiếng Nhật",
-  backHref = "/",
+  title = 'Bài kiểm tra Từ vựng',
+  subtitle = 'Gõ từ vựng tiếng Nhật',
+  backHref = '/',
   onRetake,
 }: VocabularyTypingQuizViewProps) {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [inputValue, setInputValue] = useState("");
-  const [feedback, setFeedback] = useState<FeedbackState>("idle");
+  const [inputValue, setInputValue] = useState('');
+  const [feedback, setFeedback] = useState<FeedbackState>('idle');
   const [isFinished, setIsFinished] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -62,7 +62,7 @@ export function VocabularyTypingQuizView({
   const inputRef = useRef<HTMLInputElement>(null);
   const navScrollRef = useRef<HTMLDivElement>(null);
   const nextTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const pendingAnswerRef = useRef<string>("");
+  const pendingAnswerRef = useRef<string>('');
   const remainingTimeRef = useRef<number>(TOTAL_COUNTDOWN_MS);
   const timerStartedAtRef = useRef<number | null>(null);
   const hoverCountRef = useRef<number>(0);
@@ -80,8 +80,8 @@ export function VocabularyTypingQuizView({
       setQuestions(shuffled.map((word) => ({ word })));
       setCurrentIndex(0);
       setScore(0);
-      setInputValue("");
-      setFeedback("idle");
+      setInputValue('');
+      setFeedback('idle');
       setIsFinished(false);
       setShowAnswer(false);
       setHistory([]);
@@ -99,7 +99,7 @@ export function VocabularyTypingQuizView({
     const container = navScrollRef.current;
     if (!container) return;
     const btn = container.querySelector<HTMLElement>(
-      `[data-nav-idx="${currentIndex}"]`
+      `[data-nav-idx="${currentIndex}"]`,
     );
     if (btn) {
       const cTop = container.scrollTop;
@@ -108,11 +108,11 @@ export function VocabularyTypingQuizView({
       const bHeight = btn.offsetHeight;
 
       if (bTop < cTop) {
-        container.scrollTo({ top: Math.max(0, bTop - 4), behavior: "smooth" });
+        container.scrollTo({ top: Math.max(0, bTop - 4), behavior: 'smooth' });
       } else if (bTop + bHeight > cTop + cHeight) {
         container.scrollTo({
           top: bTop + bHeight - cHeight + 4,
-          behavior: "smooth",
+          behavior: 'smooth',
         });
       }
     }
@@ -128,8 +128,8 @@ export function VocabularyTypingQuizView({
       setIsAnimating(true);
       setTimeout(() => {
         setCurrentIndex(targetIndex);
-        setInputValue("");
-        setFeedback("idle");
+        setInputValue('');
+        setFeedback('idle');
         setShowAnswer(false);
         setAlreadyWrong(false);
         setTimeout(() => {
@@ -138,7 +138,7 @@ export function VocabularyTypingQuizView({
         }, 100);
       }, 150);
     },
-    [isAnimating, currentIndex, clearPendingTimer]
+    [isAnimating, currentIndex, clearPendingTimer],
   );
 
   const goToNext = useCallback(
@@ -165,8 +165,8 @@ export function VocabularyTypingQuizView({
 
       setIsAnimating(true);
       setTimeout(() => {
-        setInputValue("");
-        setFeedback("idle");
+        setInputValue('');
+        setFeedback('idle');
         setShowAnswer(false);
         setAlreadyWrong(false);
 
@@ -182,7 +182,7 @@ export function VocabularyTypingQuizView({
         }
       }, 150);
     },
-    [currentIndex, questions.length, clearPendingTimer]
+    [currentIndex, questions.length, clearPendingTimer],
   );
 
   const advanceNow = useCallback(() => {
@@ -190,15 +190,18 @@ export function VocabularyTypingQuizView({
     hoverCountRef.current = 0;
     setIsCountdownPaused(false);
     timerStartedAtRef.current = null;
-    goToNext("correct", pendingAnswerRef.current);
+    goToNext('correct', pendingAnswerRef.current);
   }, [clearPendingTimer, goToNext]);
 
   const pauseCountdown = useCallback(() => {
     hoverCountRef.current += 1;
-    if (feedback !== "correct") return;
+    if (feedback !== 'correct') return;
     if (timerStartedAtRef.current) {
       const elapsed = Date.now() - timerStartedAtRef.current;
-      remainingTimeRef.current = Math.max(500, remainingTimeRef.current - elapsed);
+      remainingTimeRef.current = Math.max(
+        500,
+        remainingTimeRef.current - elapsed,
+      );
       timerStartedAtRef.current = null;
     }
     clearPendingTimer();
@@ -208,7 +211,7 @@ export function VocabularyTypingQuizView({
   const resumeCountdown = useCallback(() => {
     hoverCountRef.current = Math.max(0, hoverCountRef.current - 1);
     if (hoverCountRef.current > 0) return;
-    if (feedback !== "correct") return;
+    if (feedback !== 'correct') return;
     setIsCountdownPaused(false);
     timerStartedAtRef.current = Date.now();
     clearPendingTimer();
@@ -218,7 +221,7 @@ export function VocabularyTypingQuizView({
   }, [feedback, clearPendingTimer, advanceNow]);
 
   const handleSubmit = useCallback(() => {
-    if (feedback === "correct" || feedback === "skipped" || isAnimating) return;
+    if (feedback === 'correct' || feedback === 'skipped' || isAnimating) return;
     if (!inputValue.trim()) return;
 
     const currentQ = questions[currentIndex];
@@ -228,7 +231,7 @@ export function VocabularyTypingQuizView({
       japaneseField.includes(userInput) || userInput.includes(japaneseField);
 
     if (isCorrect) {
-      setFeedback("correct");
+      setFeedback('correct');
       pendingAnswerRef.current = inputValue.trim();
       if (!alreadyWrong) setScore((prev) => prev + 1);
 
@@ -241,7 +244,7 @@ export function VocabularyTypingQuizView({
         advanceNow();
       }, TOTAL_COUNTDOWN_MS);
     } else {
-      setFeedback("wrong");
+      setFeedback('wrong');
       setAlreadyWrong(true);
     }
   }, [
@@ -258,8 +261,8 @@ export function VocabularyTypingQuizView({
   const handleSkip = useCallback(() => {
     if (isAnimating) return;
     clearPendingTimer();
-    setFeedback("skipped");
-    goToNext("skipped", inputValue.trim());
+    setFeedback('skipped');
+    goToNext('skipped', inputValue.trim());
   }, [isAnimating, clearPendingTimer, goToNext, inputValue]);
 
   const handleRestart = () => {
@@ -269,8 +272,8 @@ export function VocabularyTypingQuizView({
     } else {
       setCurrentIndex(0);
       setScore(0);
-      setInputValue("");
-      setFeedback("idle");
+      setInputValue('');
+      setFeedback('idle');
       setIsFinished(false);
       setShowAnswer(false);
       setHistory([]);
@@ -298,7 +301,9 @@ export function VocabularyTypingQuizView({
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
         <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-slate-500 font-medium">Đang chuẩn bị bài test...</p>
+        <p className="text-sm text-slate-500 font-medium">
+          Đang chuẩn bị bài test...
+        </p>
       </div>
     );
   }
@@ -332,7 +337,7 @@ export function VocabularyTypingQuizView({
             </div>
             <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-xl p-3">
               <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-                {history.filter((h) => h.status === "wrong").length}
+                {history.filter((h) => h.status === 'wrong').length}
               </div>
               <div className="text-xs text-red-700 dark:text-red-400 mt-0.5">
                 Sai
@@ -340,7 +345,7 @@ export function VocabularyTypingQuizView({
             </div>
             <div className="bg-slate-100 dark:bg-slate-800 rounded-xl p-3">
               <div className="text-2xl font-bold text-slate-600 dark:text-slate-300">
-                {history.filter((h) => h.status === "skipped").length}
+                {history.filter((h) => h.status === 'skipped').length}
               </div>
               <div className="text-xs text-slate-500 mt-0.5">Bỏ qua</div>
             </div>
@@ -428,25 +433,25 @@ export function VocabularyTypingQuizView({
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  if (feedback === "correct") {
+                if (e.key === 'Enter') {
+                  if (feedback === 'correct') {
                     advanceNow();
                   } else {
                     handleSubmit();
                   }
                 }
               }}
-              disabled={feedback === "correct"}
+              disabled={feedback === 'correct'}
               placeholder="Gõ từ tiếng Nhật vào đây rồi nhấn Enter..."
               className={`flex-1 px-4 py-3 text-lg md:text-xl rounded-xl border-2 transition-all outline-none font-medium ${
-                feedback === "correct"
-                  ? "border-green-500 bg-green-50 dark:bg-green-950/30 text-green-800 dark:text-green-300"
-                  : feedback === "wrong"
-                  ? "border-red-500 bg-red-50/50 dark:bg-red-950/20 text-red-800 dark:text-red-300"
-                  : "border-slate-300 dark:border-slate-700 focus:border-blue-500 dark:focus:border-blue-400 bg-white dark:bg-slate-900"
+                feedback === 'correct'
+                  ? 'border-green-500 bg-green-50 dark:bg-green-950/30 text-green-800 dark:text-green-300'
+                  : feedback === 'wrong'
+                    ? 'border-red-500 bg-red-50/50 dark:bg-red-950/20 text-red-800 dark:text-red-300'
+                    : 'border-slate-300 dark:border-slate-700 focus:border-blue-500 dark:focus:border-blue-400 bg-white dark:bg-slate-900'
               }`}
             />
-            {feedback === "correct" ? (
+            {feedback === 'correct' ? (
               <Button
                 onClick={advanceNow}
                 className="bg-green-600 hover:bg-green-700 text-white px-6 rounded-xl cursor-pointer"
@@ -464,7 +469,7 @@ export function VocabularyTypingQuizView({
           </div>
 
           {/* Feedback Banner */}
-          {feedback === "correct" && (
+          {feedback === 'correct' && (
             <div
               onMouseEnter={pauseCountdown}
               onMouseLeave={resumeCountdown}
@@ -477,7 +482,7 @@ export function VocabularyTypingQuizView({
                     Chính xác!
                   </div>
                   <div className="text-sm text-green-700 dark:text-green-400">
-                    Từ đúng:{" "}
+                    Từ đúng:{' '}
                     <span className="font-bold text-base">
                       {currentQ.word.japanese}
                     </span>
@@ -485,12 +490,12 @@ export function VocabularyTypingQuizView({
                 </div>
               </div>
               <div className="text-xs text-green-600 dark:text-green-400">
-                {isCountdownPaused ? "Đã tạm dừng" : "Tự chuyển sau 2s..."}
+                {isCountdownPaused ? 'Đã tạm dừng' : 'Tự chuyển sau 2s...'}
               </div>
             </div>
           )}
 
-          {feedback === "wrong" && (
+          {feedback === 'wrong' && (
             <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <XCircle className="w-6 h-6 text-red-600 dark:text-red-400 shrink-0" />
@@ -561,16 +566,16 @@ export function VocabularyTypingQuizView({
             const isCurrent = idx === currentIndex;
 
             let badgeStyle =
-              "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300";
-            if (h?.status === "correct") {
+              'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300';
+            if (h?.status === 'correct') {
               badgeStyle =
-                "bg-green-100 text-green-700 border-green-300 dark:bg-green-950/60 dark:text-green-300";
-            } else if (h?.status === "wrong") {
+                'bg-green-100 text-green-700 border-green-300 dark:bg-green-950/60 dark:text-green-300';
+            } else if (h?.status === 'wrong') {
               badgeStyle =
-                "bg-red-100 text-red-700 border-red-300 dark:bg-red-950/60 dark:text-red-300";
-            } else if (h?.status === "skipped") {
+                'bg-red-100 text-red-700 border-red-300 dark:bg-red-950/60 dark:text-red-300';
+            } else if (h?.status === 'skipped') {
               badgeStyle =
-                "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300";
+                'bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300';
             }
 
             return (
@@ -580,8 +585,8 @@ export function VocabularyTypingQuizView({
                 onClick={() => jumpToQuestion(idx)}
                 className={`w-8 h-8 rounded-lg text-xs font-bold border transition-all cursor-pointer ${badgeStyle} ${
                   isCurrent
-                    ? "ring-2 ring-blue-500 font-extrabold scale-105"
-                    : "opacity-85 hover:opacity-100"
+                    ? 'ring-2 ring-blue-500 font-extrabold scale-105'
+                    : 'opacity-85 hover:opacity-100'
                 }`}
               >
                 {idx + 1}
@@ -595,4 +600,3 @@ export function VocabularyTypingQuizView({
 }
 
 export default VocabularyTypingQuizView;
-

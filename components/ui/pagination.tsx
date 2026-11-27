@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import * as React from "react";
+import * as React from 'react';
 import {
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   MoreHorizontal,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
-interface PaginationProps extends React.ComponentProps<"nav"> {
+interface PaginationProps extends React.ComponentProps<'nav'> {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
   totalItems?: number;
   pageSize?: number;
   itemLabel?: string;
-  theme?: "default" | "blue" | "purple" | "green";
+  theme?: 'default' | 'blue' | 'purple' | 'green';
   showItemCount?: boolean;
 }
 
@@ -28,8 +28,8 @@ export function Pagination({
   onPageChange,
   totalItems,
   pageSize,
-  itemLabel = "mục",
-  theme = "default",
+  itemLabel = 'mục',
+  theme = 'default',
   showItemCount = true,
   className,
   ...props
@@ -44,28 +44,28 @@ export function Pagination({
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
 
-    const pages: (number | "...")[] = [];
+    const pages: (number | '...')[] = [];
     if (currentPage <= 4) {
-      pages.push(1, 2, 3, 4, 5, "...", totalPages);
+      pages.push(1, 2, 3, 4, 5, '...', totalPages);
     } else if (currentPage >= totalPages - 3) {
       pages.push(
         1,
-        "...",
+        '...',
         totalPages - 4,
         totalPages - 3,
         totalPages - 2,
         totalPages - 1,
-        totalPages
+        totalPages,
       );
     } else {
       pages.push(
         1,
-        "...",
+        '...',
         currentPage - 1,
         currentPage,
         currentPage + 1,
-        "...",
-        totalPages
+        '...',
+        totalPages,
       );
     }
     return pages;
@@ -75,13 +75,13 @@ export function Pagination({
 
   // Active theme styles
   const activeClass =
-    theme === "blue"
-      ? "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:text-white"
-      : theme === "purple"
-      ? "bg-purple-600 text-white hover:bg-purple-700 dark:bg-purple-600 dark:text-white"
-      : theme === "green"
-      ? "bg-green-600 text-white hover:bg-green-700 dark:bg-green-600 dark:text-white"
-      : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900";
+    theme === 'blue'
+      ? 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:text-white'
+      : theme === 'purple'
+        ? 'bg-purple-600 text-white hover:bg-purple-700 dark:bg-purple-600 dark:text-white'
+        : theme === 'green'
+          ? 'bg-green-600 text-white hover:bg-green-700 dark:bg-green-600 dark:text-white'
+          : 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900';
 
   // Item count range
   const startItem =
@@ -98,8 +98,8 @@ export function Pagination({
       role="navigation"
       aria-label="Phân trang"
       className={cn(
-        "flex flex-col sm:flex-row items-center justify-between gap-4 py-4 px-2",
-        className
+        'flex flex-col sm:flex-row items-center justify-between gap-4 py-4 px-2',
+        className,
       )}
       {...props}
     >
@@ -109,32 +109,32 @@ export function Pagination({
           <span>
             {startItem !== null && endItem !== null ? (
               <>
-                Hiển thị{" "}
+                Hiển thị{' '}
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {startItem}-{endItem}
-                </span>{" "}
-                trong tổng số{" "}
+                </span>{' '}
+                trong tổng số{' '}
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {totalItems}
-                </span>{" "}
+                </span>{' '}
                 {itemLabel}
               </>
             ) : (
               <>
-                Tổng số{" "}
+                Tổng số{' '}
                 <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {totalItems}
-                </span>{" "}
+                </span>{' '}
                 {itemLabel}
               </>
             )}
           </span>
         ) : (
           <span>
-            Trang{" "}
+            Trang{' '}
             <span className="font-semibold text-slate-700 dark:text-slate-200">
               {currentPage}
-            </span>{" "}
+            </span>{' '}
             / {totalPages}
           </span>
         )}
@@ -171,7 +171,7 @@ export function Pagination({
           {/* Page numbers */}
           <div className="flex items-center gap-1">
             {pages.map((p, idx) => {
-              if (p === "...") {
+              if (p === '...') {
                 return (
                   <span
                     key={`ellipsis-${idx}`}
@@ -186,16 +186,16 @@ export function Pagination({
               return (
                 <Button
                   key={`page-${p}`}
-                  variant={isCurrent ? "default" : "outline"}
+                  variant={isCurrent ? 'default' : 'outline'}
                   size="icon"
                   className={cn(
-                    "h-8 w-8 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
+                    'h-8 w-8 text-xs sm:text-sm font-medium transition-colors cursor-pointer',
                     isCurrent
                       ? activeClass
-                      : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200',
                   )}
                   onClick={() => onPageChange(p as number)}
-                  aria-current={isCurrent ? "page" : undefined}
+                  aria-current={isCurrent ? 'page' : undefined}
                 >
                   {p}
                 </Button>
@@ -234,4 +234,3 @@ export function Pagination({
 }
 
 export default Pagination;
-

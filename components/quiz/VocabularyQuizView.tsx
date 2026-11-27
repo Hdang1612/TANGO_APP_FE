@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardFooter,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -16,13 +16,13 @@ import {
   RotateCcw,
   Home,
   Award,
-} from "lucide-react";
-import Link from "next/link";
-import { Vocabulary } from "@/types";
+} from 'lucide-react';
+import Link from 'next/link';
+import { Vocabulary } from '@/types';
 
 interface Question {
   word: Vocabulary;
-  type: "ja-to-vi" | "vi-to-ja";
+  type: 'ja-to-vi' | 'vi-to-ja';
   correctAnswer: string;
   options: string[];
 }
@@ -37,9 +37,9 @@ interface VocabularyQuizViewProps {
 
 export function VocabularyQuizView({
   words,
-  title = "Bài kiểm tra Từ vựng",
-  subtitle = "Trắc nghiệm nhiều lựa chọn",
-  backHref = "/",
+  title = 'Bài kiểm tra Từ vựng',
+  subtitle = 'Trắc nghiệm nhiều lựa chọn',
+  backHref = '/',
   onRetake,
 }: VocabularyQuizViewProps) {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -51,14 +51,14 @@ export function VocabularyQuizView({
   useEffect(() => {
     if (words.length >= 2) {
       const generatedQuestions = words.map((word) => {
-        const type: "ja-to-vi" | "vi-to-ja" =
-          Math.random() > 0.5 ? "ja-to-vi" : "vi-to-ja";
+        const type: 'ja-to-vi' | 'vi-to-ja' =
+          Math.random() > 0.5 ? 'ja-to-vi' : 'vi-to-ja';
         const otherWords = words.filter((w) => w.id !== word.id);
         const shuffledOthers = [...otherWords].sort(() => 0.5 - Math.random());
 
         let distractors: string[];
         let correctAnswer: string;
-        if (type === "ja-to-vi") {
+        if (type === 'ja-to-vi') {
           distractors = shuffledOthers.slice(0, 3).map((w) => w.vietnamese);
           correctAnswer = word.vietnamese;
         } else {
@@ -67,7 +67,7 @@ export function VocabularyQuizView({
         }
 
         const options = [correctAnswer, ...distractors].sort(
-          () => 0.5 - Math.random()
+          () => 0.5 - Math.random(),
         );
         return { word, type, correctAnswer, options };
       });
@@ -158,10 +158,10 @@ export function VocabularyQuizView({
             </div>
             <p className="text-lg text-slate-500">
               {score === questions.length
-                ? "Xuất sắc! Điểm số tuyệt đối! 🏆"
+                ? 'Xuất sắc! Điểm số tuyệt đối! 🏆'
                 : score >= questions.length / 2
-                ? "Làm tốt lắm! Hãy tiếp tục rèn luyện nhé. 👍"
-                : "Cố gắng lên nhé! Lần tới bạn sẽ làm tốt hơn. 💪"}
+                  ? 'Làm tốt lắm! Hãy tiếp tục rèn luyện nhé. 👍'
+                  : 'Cố gắng lên nhé! Lần tới bạn sẽ làm tốt hơn. 💪'}
             </p>
           </CardContent>
           <CardFooter className="flex flex-col sm:flex-row gap-4 justify-center pb-8">
@@ -217,22 +217,22 @@ export function VocabularyQuizView({
       <Card className="shadow-lg border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 p-10 md:p-12 flex flex-col items-center justify-center min-h-[220px]">
           <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-3">
-            {currentQ.type === "ja-to-vi"
-              ? "Chọn nghĩa tiếng Việt của từ sau:"
-              : "Chọn từ tiếng Nhật tương ứng:"}
+            {currentQ.type === 'ja-to-vi'
+              ? 'Chọn nghĩa tiếng Việt của từ sau:'
+              : 'Chọn từ tiếng Nhật tương ứng:'}
           </div>
           <div
             className={`font-bold text-slate-800 dark:text-slate-100 text-center ${
-              currentQ.type === "ja-to-vi"
-                ? "text-5xl md:text-6xl"
-                : "text-3xl md:text-4xl"
+              currentQ.type === 'ja-to-vi'
+                ? 'text-5xl md:text-6xl'
+                : 'text-3xl md:text-4xl'
             }`}
           >
-            {currentQ.type === "ja-to-vi"
+            {currentQ.type === 'ja-to-vi'
               ? currentQ.word.japanese
               : currentQ.word.vietnamese}
           </div>
-          {currentQ.type === "ja-to-vi" && currentQ.word.hanViet && (
+          {currentQ.type === 'ja-to-vi' && currentQ.word.hanViet && (
             <div className="text-sm text-slate-400 mt-2">
               (Hán Việt: {currentQ.word.hanViet})
             </div>
@@ -245,22 +245,22 @@ export function VocabularyQuizView({
               const isSelected = selectedOption === option;
 
               let btnClass =
-                "h-auto min-h-16 py-4 text-base md:text-lg font-medium justify-start px-6 border-2 transition-all cursor-pointer whitespace-normal text-left ";
+                'h-auto min-h-16 py-4 text-base md:text-lg font-medium justify-start px-6 border-2 transition-all cursor-pointer whitespace-normal text-left ';
 
               if (selectedOption !== null) {
                 if (isCorrect) {
                   btnClass +=
-                    "bg-green-100 border-green-500 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300 dark:border-green-600";
+                    'bg-green-100 border-green-500 text-green-800 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300 dark:border-green-600';
                 } else if (isSelected && !isCorrect) {
                   btnClass +=
-                    "bg-red-100 border-red-500 text-red-800 hover:bg-red-100 dark:bg-red-900/40 dark:text-red-300 dark:border-red-600";
+                    'bg-red-100 border-red-500 text-red-800 hover:bg-red-100 dark:bg-red-900/40 dark:text-red-300 dark:border-red-600';
                 } else {
                   btnClass +=
-                    "opacity-50 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950";
+                    'opacity-50 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950';
                 }
               } else {
                 btnClass +=
-                  "bg-white dark:bg-slate-950 hover:border-blue-400 hover:bg-blue-50/60 dark:hover:bg-slate-900 border-slate-200 dark:border-slate-800";
+                  'bg-white dark:bg-slate-950 hover:border-blue-400 hover:bg-blue-50/60 dark:hover:bg-slate-900 border-slate-200 dark:border-slate-800';
               }
 
               return (
@@ -293,4 +293,3 @@ export function VocabularyQuizView({
 }
 
 export default VocabularyQuizView;
-

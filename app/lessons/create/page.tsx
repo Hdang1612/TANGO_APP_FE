@@ -29,11 +29,11 @@ export default function CreateLessonPage() {
   };
 
   return (
-    <LessonForm 
+    <LessonForm
       mode="vocabulary"
       pageTitle="Tạo bài học từ vựng mới"
       pageDescription="Thêm chủ đề và danh sách các từ vựng cần học."
-      onSubmit={onSubmit} 
+      onSubmit={onSubmit}
       backHref="/"
     />
   );

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   useForm,
@@ -6,12 +6,12 @@ import {
   Control,
   FieldErrors,
   UseFormRegister,
-} from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Card,
   CardContent,
@@ -19,24 +19,24 @@ import {
   CardHeader,
   CardTitle,
   CardFooter,
-} from "@/components/ui/card";
-import { PlusCircle, Trash2, ArrowLeft, Save, Loader2 } from "lucide-react";
-import Link from "next/link";
-import { Lesson } from "@/types";
+} from '@/components/ui/card';
+import { PlusCircle, Trash2, ArrowLeft, Save, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { Lesson } from '@/types';
 
 export const vocabularyLessonSchema = z.object({
-  title: z.string().min(1, "Vui lòng nhập tiêu đề bài học"),
+  title: z.string().min(1, 'Vui lòng nhập tiêu đề bài học'),
   description: z.string().optional(),
   vocabularies: z
     .array(
       z.object({
         id: z.string().optional(),
-        japanese: z.string().min(1, "Vui lòng nhập từ tiếng Nhật"),
-        vietnamese: z.string().min(1, "Vui lòng nhập nghĩa tiếng Việt"),
+        japanese: z.string().min(1, 'Vui lòng nhập từ tiếng Nhật'),
+        vietnamese: z.string().min(1, 'Vui lòng nhập nghĩa tiếng Việt'),
         hanViet: z.string().optional(),
       }),
     )
-    .min(1, "Cần ít nhất một từ vựng"),
+    .min(1, 'Cần ít nhất một từ vựng'),
   kanjis: z
     .array(
       z.object({
@@ -63,7 +63,7 @@ export const vocabularyLessonSchema = z.object({
 });
 
 export const kanjiLessonSchema = z.object({
-  title: z.string().min(1, "Vui lòng nhập tiêu đề bài học"),
+  title: z.string().min(1, 'Vui lòng nhập tiêu đề bài học'),
   description: z.string().optional(),
   vocabularies: z
     .array(
@@ -79,8 +79,8 @@ export const kanjiLessonSchema = z.object({
     .array(
       z.object({
         id: z.string().optional(),
-        character: z.string().min(1, "Vui lòng nhập chữ Hán"),
-        meaning: z.string().min(1, "Vui lòng nhập ý nghĩa"),
+        character: z.string().min(1, 'Vui lòng nhập chữ Hán'),
+        meaning: z.string().min(1, 'Vui lòng nhập ý nghĩa'),
         hanViet: z.string().optional(),
         onYomi: z.string().optional(),
         kunYomi: z.string().optional(),
@@ -89,7 +89,7 @@ export const kanjiLessonSchema = z.object({
         examples: z
           .array(
             z.object({
-              word: z.string().min(1, "Vui lòng nhập từ ví dụ"),
+              word: z.string().min(1, 'Vui lòng nhập từ ví dụ'),
               reading: z.string().optional(),
               meaning: z.string().optional(),
             }),
@@ -97,7 +97,7 @@ export const kanjiLessonSchema = z.object({
           .optional(),
       }),
     )
-    .min(1, "Cần ít nhất một chữ Hán"),
+    .min(1, 'Cần ít nhất một chữ Hán'),
 });
 
 export interface LessonFormValues {
@@ -127,7 +127,7 @@ export interface LessonFormValues {
 }
 
 interface LessonFormProps {
-  mode?: "vocabulary" | "kanji";
+  mode?: 'vocabulary' | 'kanji';
   initialData?: Lesson;
   onSubmit: (data: LessonFormValues) => void;
   pageTitle: string;
@@ -173,7 +173,7 @@ function KanjiExamplesForm({
                 {...register(
                   `kanjis.${nestIndex}.examples.${kIndex}.word` as any,
                 )}
-                className={`text-sm ${errors?.kanjis?.[nestIndex]?.examples?.[kIndex]?.word ? "border-red-500" : ""}`}
+                className={`text-sm ${errors?.kanjis?.[nestIndex]?.examples?.[kIndex]?.word ? 'border-red-500' : ''}`}
               />
             </div>
             <div className="flex-1 space-y-1 w-full">
@@ -209,7 +209,7 @@ function KanjiExamplesForm({
         <Button
           type="button"
           variant="ghost"
-          onClick={() => append({ word: "", reading: "", meaning: "" })}
+          onClick={() => append({ word: '', reading: '', meaning: '' })}
           className="text-sm text-purple-600 hover:text-purple-700 hover:bg-purple-50 dark:hover:bg-purple-900/30 gap-1 h-8 px-2 cursor-pointer"
         >
           <PlusCircle className="w-4 h-4" />
@@ -221,15 +221,15 @@ function KanjiExamplesForm({
 }
 
 export function LessonForm({
-  mode = "vocabulary",
+  mode = 'vocabulary',
   initialData,
   onSubmit,
   pageTitle,
   pageDescription,
   backHref,
 }: LessonFormProps) {
-  const isKanjiMode = mode === "kanji";
-  const defaultBackHref = backHref || (isKanjiMode ? "/kanji-lessons" : "/");
+  const isKanjiMode = mode === 'kanji';
+  const defaultBackHref = backHref || (isKanjiMode ? '/kanji-lessons' : '/');
 
   const {
     register,
@@ -241,13 +241,13 @@ export function LessonForm({
       isKanjiMode ? kanjiLessonSchema : vocabularyLessonSchema,
     ) as any,
     defaultValues: {
-      title: initialData?.title || "",
-      description: initialData?.description || "",
+      title: initialData?.title || '',
+      description: initialData?.description || '',
       vocabularies: isKanjiMode
         ? []
         : initialData?.vocabularies?.length
           ? initialData.vocabularies
-          : [{ japanese: "", vietnamese: "", hanViet: "" }],
+          : [{ japanese: '', vietnamese: '', hanViet: '' }],
       kanjis: !isKanjiMode
         ? []
         : initialData?.kanjis && initialData.kanjis.length > 0
@@ -255,22 +255,22 @@ export function LessonForm({
               id: k.id,
               character: k.character,
               meaning: k.meaning,
-              hanViet: k.hanViet || "",
-              onYomi: k.onYomi || "",
-              kunYomi: k.kunYomi || "",
-              mnemonic: k.mnemonic || "",
-              mnemonicTip: k.mnemonicTip || "",
+              hanViet: k.hanViet || '',
+              onYomi: k.onYomi || '',
+              kunYomi: k.kunYomi || '',
+              mnemonic: k.mnemonic || '',
+              mnemonicTip: k.mnemonicTip || '',
               examples: k.examples || [],
             }))
           : [
               {
-                character: "",
-                meaning: "",
-                hanViet: "",
-                onYomi: "",
-                kunYomi: "",
-                mnemonic: "",
-                mnemonicTip: "",
+                character: '',
+                meaning: '',
+                hanViet: '',
+                onYomi: '',
+                kunYomi: '',
+                mnemonic: '',
+                mnemonicTip: '',
                 examples: [],
               },
             ],
@@ -282,7 +282,7 @@ export function LessonForm({
     append: appendVocab,
     remove: removeVocab,
   } = useFieldArray({
-    name: "vocabularies" as any,
+    name: 'vocabularies' as any,
     control,
   });
 
@@ -291,7 +291,7 @@ export function LessonForm({
     append: appendKanji,
     remove: removeKanji,
   } = useFieldArray({
-    name: "kanjis" as any,
+    name: 'kanjis' as any,
     control,
   });
 
@@ -331,14 +331,14 @@ export function LessonForm({
                 id="title"
                 placeholder={
                   isKanjiMode
-                    ? "vd: Hán tự N5 - Bài 1"
-                    : "vd: Từ vựng N5 - Bài 1"
+                    ? 'vd: Hán tự N5 - Bài 1'
+                    : 'vd: Từ vựng N5 - Bài 1'
                 }
-                {...register("title")}
+                {...register('title')}
                 className={
                   errors.title
-                    ? "border-red-500 focus-visible:ring-red-500"
-                    : ""
+                    ? 'border-red-500 focus-visible:ring-red-500'
+                    : ''
                 }
               />
               {errors.title && (
@@ -351,7 +351,7 @@ export function LessonForm({
               <Input
                 id="description"
                 placeholder="Bài học này nói về chủ đề gì?"
-                {...register("description")}
+                {...register('description')}
               />
             </div>
           </CardContent>
@@ -390,8 +390,8 @@ export function LessonForm({
                       {...register(`vocabularies.${index}.japanese` as any)}
                       className={
                         errors.vocabularies?.[index]?.japanese
-                          ? "border-red-500"
-                          : "bg-white dark:bg-slate-950"
+                          ? 'border-red-500'
+                          : 'bg-white dark:bg-slate-950'
                       }
                     />
                     {errors.vocabularies?.[index]?.japanese && (
@@ -413,8 +413,8 @@ export function LessonForm({
                       {...register(`vocabularies.${index}.vietnamese` as any)}
                       className={
                         errors.vocabularies?.[index]?.vietnamese
-                          ? "border-red-500"
-                          : "bg-white dark:bg-slate-950"
+                          ? 'border-red-500'
+                          : 'bg-white dark:bg-slate-950'
                       }
                     />
                     {errors.vocabularies?.[index]?.vietnamese && (
@@ -456,7 +456,7 @@ export function LessonForm({
                 type="button"
                 variant="outline"
                 onClick={() =>
-                  appendVocab({ japanese: "", vietnamese: "", hanViet: "" })
+                  appendVocab({ japanese: '', vietnamese: '', hanViet: '' })
                 }
                 className="w-full border-dashed border-2 border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-blue-600 dark:border-slate-700 dark:hover:border-blue-900 dark:hover:bg-slate-900 gap-2 h-12 mt-4 cursor-pointer"
               >
@@ -466,8 +466,8 @@ export function LessonForm({
             </CardContent>
             <CardFooter className="bg-slate-50 dark:bg-slate-900/20 border-t border-slate-100 dark:border-slate-800 p-6 flex justify-end gap-3">
               <Link
-                href={isSubmitting ? "#" : defaultBackHref}
-                className={isSubmitting ? "pointer-events-none" : ""}
+                href={isSubmitting ? '#' : defaultBackHref}
+                className={isSubmitting ? 'pointer-events-none' : ''}
               >
                 <Button
                   type="button"
@@ -546,7 +546,7 @@ export function LessonForm({
                       <Input
                         placeholder="vd: 日"
                         {...register(`kanjis.${index}.character` as any)}
-                        className={`!text-5xl !h-20 text-center font-bold ${errors.kanjis?.[index]?.character ? "border-red-500" : "bg-white dark:bg-slate-950"}`}
+                        className={`!text-5xl !h-20 text-center font-bold ${errors.kanjis?.[index]?.character ? 'border-red-500' : 'bg-white dark:bg-slate-950'}`}
                       />
                       {errors.kanjis?.[index]?.character && (
                         <p className="text-xs text-red-500">
@@ -564,8 +564,8 @@ export function LessonForm({
                         {...register(`kanjis.${index}.meaning` as any)}
                         className={
                           errors.kanjis?.[index]?.meaning
-                            ? "border-red-500"
-                            : "bg-white dark:bg-slate-950"
+                            ? 'border-red-500'
+                            : 'bg-white dark:bg-slate-950'
                         }
                       />
                       {errors.kanjis?.[index]?.meaning && (
@@ -647,13 +647,13 @@ export function LessonForm({
                 variant="outline"
                 onClick={() =>
                   appendKanji({
-                    character: "",
-                    meaning: "",
-                    hanViet: "",
-                    onYomi: "",
-                    kunYomi: "",
-                    mnemonic: "",
-                    mnemonicTip: "",
+                    character: '',
+                    meaning: '',
+                    hanViet: '',
+                    onYomi: '',
+                    kunYomi: '',
+                    mnemonic: '',
+                    mnemonicTip: '',
                     examples: [],
                   })
                 }
@@ -665,8 +665,8 @@ export function LessonForm({
             </CardContent>
             <CardFooter className="bg-slate-50 dark:bg-slate-900/20 border-t border-slate-100 dark:border-slate-800 p-6 flex justify-end gap-3">
               <Link
-                href={isSubmitting ? "#" : defaultBackHref}
-                className={isSubmitting ? "pointer-events-none" : ""}
+                href={isSubmitting ? '#' : defaultBackHref}
+                className={isSubmitting ? 'pointer-events-none' : ''}
               >
                 <Button
                   type="button"

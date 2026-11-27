@@ -64,7 +64,9 @@ function GrammarCard({
             </div>
             <p
               className={`text-sm text-slate-600 dark:text-slate-400 mt-1.5 ${
-                expanded ? 'line-clamp-none whitespace-pre-wrap' : 'line-clamp-2'
+                expanded
+                  ? 'line-clamp-none whitespace-pre-wrap'
+                  : 'line-clamp-2'
               }`}
             >
               {grammar.usage}
@@ -229,7 +231,11 @@ function GroupFormDialog({
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={onClose} className="cursor-pointer">
+          <Button
+            variant="outline"
+            onClick={onClose}
+            className="cursor-pointer"
+          >
             Hủy
           </Button>
           <Button
@@ -264,7 +270,9 @@ export default function GrammarTab() {
     type: 'grammar' | 'group';
     id: string;
   } | null>(null);
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
+    new Set(),
+  );
 
   // Pagination states
   const [allPage, setAllPage] = useState(1);
@@ -305,22 +313,25 @@ export default function GrammarTab() {
     filterGroup === 'all'
       ? grammars
       : filterGroup === 'none'
-      ? grammars.filter((g) => !g.groupId)
-      : grammars.filter((g) => g.groupId === filterGroup);
+        ? grammars.filter((g) => !g.groupId)
+        : grammars.filter((g) => g.groupId === filterGroup);
 
   const totalAllItems = filteredGrammars.length;
   const totalAllPages = Math.max(1, Math.ceil(totalAllItems / allPageSize));
   const paginatedAllGrammars = filteredGrammars.slice(
     (allPage - 1) * allPageSize,
-    allPage * allPageSize
+    allPage * allPageSize,
   );
 
   // Group pagination
   const totalGroupItems = grammarGroups.length;
-  const totalGroupPages = Math.max(1, Math.ceil(totalGroupItems / groupPageSize));
+  const totalGroupPages = Math.max(
+    1,
+    Math.ceil(totalGroupItems / groupPageSize),
+  );
   const paginatedGroups = grammarGroups.slice(
     (groupPage - 1) * groupPageSize,
-    groupPage * groupPageSize
+    groupPage * groupPageSize,
   );
 
   // Ungrouped grammars

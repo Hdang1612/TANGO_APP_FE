@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useCallback, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { useStore } from "@/store/useStore";
-import { Kanji } from "@/types";
-import { KanjiQuizView } from "@/components/quiz/KanjiQuizView";
-import { KanjiTypingQuizView } from "@/components/quiz/KanjiTypingQuizView";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useStore } from '@/store/useStore';
+import { Kanji } from '@/types';
+import { KanjiQuizView } from '@/components/quiz/KanjiQuizView';
+import { KanjiTypingQuizView } from '@/components/quiz/KanjiTypingQuizView';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 function KanjiTestContent() {
   const searchParams = useSearchParams();
-  const sizeParam = searchParams.get("size");
-  const modeParam = searchParams.get("mode");
+  const sizeParam = searchParams.get('size');
+  const modeParam = searchParams.get('mode');
 
   const size = Math.max(1, Math.min(100, Number(sizeParam) || 20));
-  const mode = modeParam === "typing" ? "typing" : "quiz";
+  const mode = modeParam === 'typing' ? 'typing' : 'quiz';
 
   const { fetchTestKanjis } = useStore();
   const [kanjis, setKanjis] = useState<Kanji[]>([]);
@@ -30,7 +30,7 @@ function KanjiTestContent() {
       const data = await fetchTestKanjis(size);
       setKanjis(data);
     } catch {
-      setError("Không thể tải ngân hàng chữ Hán để tạo bài kiểm tra.");
+      setError('Không thể tải ngân hàng chữ Hán để tạo bài kiểm tra.');
     } finally {
       setIsLoading(false);
     }
@@ -60,13 +60,18 @@ function KanjiTestContent() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 max-w-md mx-auto">
         <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-          {error || "Chưa có đủ chữ Hán để tạo bài test"}
+          {error || 'Chưa có đủ chữ Hán để tạo bài test'}
         </h2>
         <p className="text-slate-500 text-sm">
-          Vui lòng thêm chữ Hán vào các bài học trước khi tiến hành làm bài test.
+          Vui lòng thêm chữ Hán vào các bài học trước khi tiến hành làm bài
+          test.
         </p>
         <div className="flex gap-3">
-          <Button onClick={loadData} variant="outline" className="cursor-pointer">
+          <Button
+            onClick={loadData}
+            variant="outline"
+            className="cursor-pointer"
+          >
             Thử lại
           </Button>
           <Link href="/kanji-lessons">
@@ -79,7 +84,7 @@ function KanjiTestContent() {
     );
   }
 
-  if (mode === "typing") {
+  if (mode === 'typing') {
     return (
       <KanjiTypingQuizView
         kanjis={kanjis}
@@ -116,4 +121,3 @@ export default function KanjiTestPage() {
     </Suspense>
   );
 }
-

@@ -1,18 +1,18 @@
-import axios, { InternalAxiosRequestConfig } from "axios";
-import { useLoadingStore } from "@/store/useLoadingStore";
+import axios, { InternalAxiosRequestConfig } from 'axios';
+import { useLoadingStore } from '@/store/useLoadingStore';
 
-declare module "axios" {
+declare module 'axios' {
   export interface AxiosRequestConfig {
     skipLoading?: boolean;
   }
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
 });
 
@@ -27,7 +27,7 @@ api.interceptors.request.use(
   (error) => {
     useLoadingStore.getState().stopLoading();
     return Promise.reject(error);
-  }
+  },
 );
 
 // Response Interceptor: Deactivate global loading overlay
@@ -43,7 +43,7 @@ api.interceptors.response.use(
       useLoadingStore.getState().stopLoading();
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export default api;

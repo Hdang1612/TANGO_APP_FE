@@ -63,13 +63,17 @@ export function GrammarForm({
   const [usage, setUsage] = useState(initialData?.usage || '');
   const [structure, setStructure] = useState(initialData?.structure || '');
   const [groupId, setGroupId] = useState(initialData?.groupId || '');
-  const [examples, setExamples] = useState<{ japanese: string; vietnamese: string }[]>(
+  const [examples, setExamples] = useState<
+    { japanese: string; vietnamese: string }[]
+  >(
     initialData?.examples && initialData.examples.length > 0
-      ? (initialData.examples as { japanese: string; vietnamese?: string }[]).map((e) => ({
+      ? (
+          initialData.examples as { japanese: string; vietnamese?: string }[]
+        ).map((e) => ({
           japanese: e.japanese || '',
           vietnamese: e.vietnamese || '',
         }))
-      : [{ japanese: '', vietnamese: '' }]
+      : [{ japanese: '', vietnamese: '' }],
   );
 
   const [groupModalOpen, setGroupModalOpen] = useState(false);
@@ -88,7 +92,7 @@ export function GrammarForm({
   const handleUpdateExample = (
     index: number,
     field: 'japanese' | 'vietnamese',
-    value: string
+    value: string,
   ) => {
     setExamples((prev) => {
       const next = [...prev];
@@ -131,7 +135,9 @@ export function GrammarForm({
       usage: usage.trim(),
       structure: structure.trim() || undefined,
       groupId: groupId || undefined,
-      examples: examples.filter((ex) => ex.japanese.trim() || ex.vietnamese.trim()),
+      examples: examples.filter(
+        (ex) => ex.japanese.trim() || ex.vietnamese.trim(),
+      ),
     });
   };
 
@@ -184,7 +190,9 @@ export function GrammarForm({
 
             {/* Nhóm ngữ pháp */}
             <div className="space-y-2">
-              <Label htmlFor="groupId">Nhóm ngữ pháp (Chủ đề / Phân loại)</Label>
+              <Label htmlFor="groupId">
+                Nhóm ngữ pháp (Chủ đề / Phân loại)
+              </Label>
               <div className="flex gap-2">
                 <select
                   id="groupId"
@@ -210,7 +218,8 @@ export function GrammarForm({
                 </Button>
               </div>
               <p className="text-xs text-slate-500">
-                Gợi ý: Gom các mẫu ngữ pháp có cùng ý nghĩa (ví dụ: nhóm &quot;Nếu/Giả định&quot;, nhóm &quot;Vì/Nguyên nhân&quot;...)
+                Gợi ý: Gom các mẫu ngữ pháp có cùng ý nghĩa (ví dụ: nhóm
+                &quot;Nếu/Giả định&quot;, nhóm &quot;Vì/Nguyên nhân&quot;...)
               </p>
             </div>
 
@@ -242,7 +251,8 @@ export function GrammarForm({
                 className="w-full rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-green-500 resize-y"
               />
               <p className="text-xs text-slate-400">
-                Gợi ý cách chia theo các dạng động từ, tính từ đuôi i, tính từ đuôi na, danh từ.
+                Gợi ý cách chia theo các dạng động từ, tính từ đuôi i, tính từ
+                đuôi na, danh từ.
               </p>
             </div>
           </CardContent>
@@ -256,7 +266,8 @@ export function GrammarForm({
               <CardTitle className="text-xl">Ví dụ sử dụng</CardTitle>
             </div>
             <CardDescription>
-              Thêm các câu ví dụ mẫu kèm bản dịch tiếng Việt để dễ ôn tập và hiểu ngữ cảnh.
+              Thêm các câu ví dụ mẫu kèm bản dịch tiếng Việt để dễ ôn tập và
+              hiểu ngữ cảnh.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -285,7 +296,9 @@ export function GrammarForm({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-xs text-slate-500">Câu tiếng Nhật</Label>
+                  <Label className="text-xs text-slate-500">
+                    Câu tiếng Nhật
+                  </Label>
                   <Input
                     placeholder="vd: 雨が降ったら、行きません。"
                     value={example.japanese}
@@ -297,7 +310,9 @@ export function GrammarForm({
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-xs text-slate-500">Dịch nghĩa tiếng Việt</Label>
+                  <Label className="text-xs text-slate-500">
+                    Dịch nghĩa tiếng Việt
+                  </Label>
                   <Input
                     placeholder="vd: Nếu trời mưa thì tôi không đi."
                     value={example.vietnamese}
@@ -322,7 +337,11 @@ export function GrammarForm({
           </CardContent>
           <CardFooter className="flex justify-between border-t border-slate-100 dark:border-slate-800 pt-6">
             <Link href={backHref}>
-              <Button type="button" variant="outline" className="cursor-pointer">
+              <Button
+                type="button"
+                variant="outline"
+                className="cursor-pointer"
+              >
                 Hủy
               </Button>
             </Link>

@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { useStore } from "@/store/useStore";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useStore } from '@/store/useStore';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import {
   ArrowLeft,
   Presentation,
   BookOpen,
   Volume2,
   Edit2,
-} from "lucide-react";
+} from 'lucide-react';
 
 export default function KanjiLessonDetailPage() {
   const params = useParams();
@@ -29,7 +29,7 @@ export default function KanjiLessonDetailPage() {
 
   useEffect(() => {
     if (hasAttemptedFetch && !lesson && !isLoading) {
-      router.push("/kanji-lessons");
+      router.push('/kanji-lessons');
     }
   }, [hasAttemptedFetch, lesson, isLoading, router]);
 
@@ -215,7 +215,7 @@ export default function KanjiLessonDetailPage() {
 
                 {/* Related vocab from lesson */}
                 {lesson.vocabularies?.filter((v) =>
-                  v.japanese.includes(kanji.character)
+                  v.japanese.includes(kanji.character),
                 ).length > 0 && (
                   <div className="space-y-2">
                     <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide">

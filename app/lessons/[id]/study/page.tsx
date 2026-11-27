@@ -11,7 +11,7 @@ export default function StudyFlashcardsPage() {
   const params = useParams();
   const router = useRouter();
   const id = params?.id as string;
-  
+
   const { lessons, fetchLessons, fetchLessonById, isLoading } = useStore();
   const lesson = lessons.find((l) => l.id === id);
   const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false);
@@ -27,7 +27,7 @@ export default function StudyFlashcardsPage() {
       setHasAttemptedFetch(true);
     }
   }, [id, lesson, lessons.length, fetchLessons, fetchLessonById]);
-  
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
@@ -73,7 +73,7 @@ export default function StudyFlashcardsPage() {
         setIsFlipped((prev) => !prev);
       }
     };
-    
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleNext, handlePrev]);
@@ -82,7 +82,9 @@ export default function StudyFlashcardsPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-3 animate-in fade-in">
         <div className="w-8 h-8 border-3 border-purple-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-slate-500 font-medium">Đang tải bài học...</p>
+        <p className="text-sm text-slate-500 font-medium">
+          Đang tải bài học...
+        </p>
       </div>
     );
   }
@@ -97,12 +99,17 @@ export default function StudyFlashcardsPage() {
       </div>
     );
   }
-  
+
   if (cards.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-in fade-in">
-        <h2 className="text-2xl font-bold text-slate-800">No words in this lesson</h2>
-        <Button onClick={() => router.push(`/lessons/${lesson.id}/edit`)} variant="outline">
+        <h2 className="text-2xl font-bold text-slate-800">
+          No words in this lesson
+        </h2>
+        <Button
+          onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
+          variant="outline"
+        >
           Add Words
         </Button>
       </div>
@@ -116,7 +123,11 @@ export default function StudyFlashcardsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href="/">
-            <Button variant="ghost" size="icon" className="text-slate-500 hover:text-slate-900">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-slate-500 hover:text-slate-900"
+            >
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
@@ -131,7 +142,7 @@ export default function StudyFlashcardsPage() {
       </div>
 
       <div className="relative w-full h-[400px] [perspective:1000px]">
-        <div 
+        <div
           key={currentIndex}
           className={`w-full h-full relative transition-transform duration-700 [transform-style:preserve-3d] cursor-pointer shadow-xl rounded-2xl ${
             isFlipped ? '[transform:rotateY(180deg)]' : ''
@@ -143,7 +154,9 @@ export default function StudyFlashcardsPage() {
             <span className="text-slate-400 text-sm font-medium tracking-widest uppercase mb-4">
               {currentCard.type === 'vocab' ? 'Japanese' : 'Kanji'}
             </span>
-            <div className={`font-bold text-slate-800 dark:text-slate-100 text-center mb-2 ${currentCard.type === 'kanji' ? 'text-8xl md:text-9xl' : 'text-6xl md:text-8xl'}`}>
+            <div
+              className={`font-bold text-slate-800 dark:text-slate-100 text-center mb-2 ${currentCard.type === 'kanji' ? 'text-8xl md:text-9xl' : 'text-6xl md:text-8xl'}`}
+            >
               {currentCard.frontText}
             </div>
             {currentCard.subText && (
@@ -170,30 +183,30 @@ export default function StudyFlashcardsPage() {
       </div>
 
       <div className="flex items-center justify-between mt-8">
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           size="lg"
           className="gap-2 w-32"
-          onClick={handlePrev} 
+          onClick={handlePrev}
           disabled={currentIndex === 0}
         >
           <ChevronLeft className="w-5 h-5" />
           Previous
         </Button>
-        
+
         {/* Progress Bar */}
         <div className="flex-1 mx-8 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div 
+          <div
             className="h-full bg-blue-500 transition-all duration-300"
             style={{ width: `${((currentIndex + 1) / cards.length) * 100}%` }}
           />
         </div>
 
-        <Button 
-          variant="default" 
+        <Button
+          variant="default"
           size="lg"
           className="gap-2 w-32 bg-blue-600 hover:bg-blue-700 text-white"
-          onClick={handleNext} 
+          onClick={handleNext}
           disabled={currentIndex === cards.length - 1}
         >
           Next

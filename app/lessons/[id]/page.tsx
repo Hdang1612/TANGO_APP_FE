@@ -1,11 +1,17 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { useStore } from "@/store/useStore";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Presentation, BookOpen, Layers, PenLine } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useStore } from '@/store/useStore';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import {
+  ArrowLeft,
+  Presentation,
+  BookOpen,
+  Layers,
+  PenLine,
+} from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -13,8 +19,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Lesson } from "@/types";
+} from '@/components/ui/table';
+import { Lesson } from '@/types';
 
 export default function LessonOverviewPage() {
   const params = useParams();
@@ -32,7 +38,7 @@ export default function LessonOverviewPage() {
 
   useEffect(() => {
     if (hasAttemptedFetch && !lesson && !isLoading) {
-      router.push("/");
+      router.push('/');
     }
   }, [hasAttemptedFetch, lesson, isLoading, router]);
 
@@ -54,27 +60,41 @@ export default function LessonOverviewPage() {
             </Button>
           </Link>
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight truncate">{lesson.title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight truncate">
+              {lesson.title}
+            </h1>
             <p className="text-muted-foreground mt-1 text-slate-500 truncate">
               {lesson.description}
             </p>
           </div>
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
-          <Link href={`/lessons/${lesson.id}/study`} className="flex-1 sm:flex-none">
+          <Link
+            href={`/lessons/${lesson.id}/study`}
+            className="flex-1 sm:flex-none"
+          >
             <Button className="w-full bg-slate-900 hover:bg-slate-800 text-white gap-2">
               <Presentation className="w-4 h-4" />
               Flashcards
             </Button>
           </Link>
-          <Link href={`/lessons/${lesson.id}/quiz`} className="flex-1 sm:flex-none">
+          <Link
+            href={`/lessons/${lesson.id}/quiz`}
+            className="flex-1 sm:flex-none"
+          >
             <Button variant="outline" className="w-full gap-2">
               <BookOpen className="w-4 h-4" />
               Quiz
             </Button>
           </Link>
-          <Link href={`/lessons/${lesson.id}/typing-quiz`} className="flex-1 sm:flex-none">
-            <Button variant="outline" className="w-full gap-2 border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 dark:border-purple-800 dark:text-purple-400 dark:hover:bg-purple-950/50">
+          <Link
+            href={`/lessons/${lesson.id}/typing-quiz`}
+            className="flex-1 sm:flex-none"
+          >
+            <Button
+              variant="outline"
+              className="w-full gap-2 border-purple-300 text-purple-700 hover:bg-purple-50 hover:border-purple-400 dark:border-purple-800 dark:text-purple-400 dark:hover:bg-purple-950/50"
+            >
               <PenLine className="w-4 h-4" />
               Typing Quiz
             </Button>
@@ -87,7 +107,7 @@ export default function LessonOverviewPage() {
           <Layers className="w-5 h-5 text-blue-500" />
           Vocabulary List ({lesson.vocabularies?.length || 0} words)
         </div>
-        
+
         {lesson.vocabularies?.length === 0 ? (
           <div className="p-8 text-center text-slate-500">
             No vocabulary in this lesson yet.
@@ -112,7 +132,7 @@ export default function LessonOverviewPage() {
                     {vocab.japanese}
                   </TableCell>
                   <TableCell className="text-slate-600 dark:text-slate-400">
-                    {vocab.hanViet || "-"}
+                    {vocab.hanViet || '-'}
                   </TableCell>
                   <TableCell>{vocab.vietnamese}</TableCell>
                 </TableRow>
@@ -128,7 +148,7 @@ export default function LessonOverviewPage() {
             <Layers className="w-5 h-5 text-purple-500" />
             Kanji List ({lesson.kanjis.length} kanjis)
           </div>
-          
+
           <Table>
             <TableHeader>
               <TableRow>
@@ -150,37 +170,63 @@ export default function LessonOverviewPage() {
                     </div>
                   </TableCell>
                   <TableCell className="align-top pt-6 text-slate-600 dark:text-slate-400 font-medium">
-                    {kanji.hanViet || "-"}
+                    {kanji.hanViet || '-'}
                   </TableCell>
                   <TableCell className="align-top pt-6">
-                    <div className="text-lg font-medium mb-3">{kanji.meaning}</div>
-                    
+                    <div className="text-lg font-medium mb-3">
+                      {kanji.meaning}
+                    </div>
+
                     {/* Explicit Examples */}
                     {kanji.examples && kanji.examples.length > 0 && (
                       <div className="mt-4 space-y-2">
-                        <div className="text-sm font-semibold text-slate-500 mb-1">Examples:</div>
+                        <div className="text-sm font-semibold text-slate-500 mb-1">
+                          Examples:
+                        </div>
                         {kanji.examples.map((ex, exIdx) => (
-                          <div key={`ex-${exIdx}`} className="flex gap-3 text-sm bg-blue-50 dark:bg-slate-800/80 p-2 rounded-md">
-                            <span className="font-medium min-w-24 text-blue-900 dark:text-blue-100">{ex.word}</span>
-                            {ex.reading && <span className="text-slate-500 dark:text-slate-400">[{ex.reading}]</span>}
-                            <span className="text-slate-700 dark:text-slate-300">{ex.meaning}</span>
+                          <div
+                            key={`ex-${exIdx}`}
+                            className="flex gap-3 text-sm bg-blue-50 dark:bg-slate-800/80 p-2 rounded-md"
+                          >
+                            <span className="font-medium min-w-24 text-blue-900 dark:text-blue-100">
+                              {ex.word}
+                            </span>
+                            {ex.reading && (
+                              <span className="text-slate-500 dark:text-slate-400">
+                                [{ex.reading}]
+                              </span>
+                            )}
+                            <span className="text-slate-700 dark:text-slate-300">
+                              {ex.meaning}
+                            </span>
                           </div>
                         ))}
                       </div>
                     )}
-                    
+
                     {/* Related Vocabularies */}
-                    {lesson.vocabularies?.filter(v => v.japanese.includes(kanji.character)).length > 0 && (
+                    {lesson.vocabularies?.filter((v) =>
+                      v.japanese.includes(kanji.character),
+                    ).length > 0 && (
                       <div className="mt-4 space-y-2">
-                        <div className="text-sm font-semibold text-slate-500 mb-1">Related Words in Lesson:</div>
+                        <div className="text-sm font-semibold text-slate-500 mb-1">
+                          Related Words in Lesson:
+                        </div>
                         {lesson.vocabularies
-                          .filter(v => v.japanese.includes(kanji.character))
+                          .filter((v) => v.japanese.includes(kanji.character))
                           .map((vocab, vIndex) => (
-                            <div key={`rel-${vIndex}`} className="flex gap-3 text-sm bg-slate-50 dark:bg-slate-800/50 p-2 rounded-md">
-                              <span className="font-medium min-w-24 text-slate-800 dark:text-slate-200">{vocab.japanese}</span>
-                              <span className="text-slate-500 dark:text-slate-400">{vocab.vietnamese}</span>
+                            <div
+                              key={`rel-${vIndex}`}
+                              className="flex gap-3 text-sm bg-slate-50 dark:bg-slate-800/50 p-2 rounded-md"
+                            >
+                              <span className="font-medium min-w-24 text-slate-800 dark:text-slate-200">
+                                {vocab.japanese}
+                              </span>
+                              <span className="text-slate-500 dark:text-slate-400">
+                                {vocab.vietnamese}
+                              </span>
                             </div>
-                        ))}
+                          ))}
                       </div>
                     )}
                   </TableCell>

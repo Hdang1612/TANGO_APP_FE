@@ -11,10 +11,13 @@ export default function QuizPage() {
   const params = useParams();
   const router = useRouter();
   const id = params?.id as string;
-  
+
   const { lessons, fetchLessons, fetchLessonById, isLoading } = useStore();
   const lesson = lessons.find((l) => l.id === id);
-  const words = useMemo(() => lesson?.vocabularies || [], [lesson?.vocabularies]);
+  const words = useMemo(
+    () => lesson?.vocabularies || [],
+    [lesson?.vocabularies],
+  );
   const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false);
 
   useEffect(() => {
@@ -33,7 +36,9 @@ export default function QuizPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
         <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-        <p className="text-sm text-slate-500 font-medium">Đang tải bài học...</p>
+        <p className="text-sm text-slate-500 font-medium">
+          Đang tải bài học...
+        </p>
       </div>
     );
   }
@@ -44,7 +49,11 @@ export default function QuizPage() {
         <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
           Không tìm thấy bài học
         </h2>
-        <Button onClick={() => router.push('/')} variant="outline" className="cursor-pointer">
+        <Button
+          onClick={() => router.push('/')}
+          variant="outline"
+          className="cursor-pointer"
+        >
           Về trang chủ
         </Button>
       </div>

@@ -33,7 +33,9 @@ export default function KanjiQuizPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
         <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
-        <p className="text-sm text-slate-500 font-medium">Đang tải bài học Hán tự...</p>
+        <p className="text-sm text-slate-500 font-medium">
+          Đang tải bài học Hán tự...
+        </p>
       </div>
     );
   }
@@ -44,7 +46,11 @@ export default function KanjiQuizPage() {
         <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
           Không tìm thấy bài học
         </h2>
-        <Button onClick={() => router.push('/kanji-lessons')} variant="outline" className="cursor-pointer">
+        <Button
+          onClick={() => router.push('/kanji-lessons')}
+          variant="outline"
+          className="cursor-pointer"
+        >
           Về danh sách Hán tự
         </Button>
       </div>

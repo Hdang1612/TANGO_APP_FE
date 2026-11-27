@@ -72,7 +72,9 @@ export default function KanjiFlashcardsPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-3 animate-in fade-in">
         <div className="w-8 h-8 border-3 border-purple-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-slate-500 font-medium">Đang tải bài học...</p>
+        <p className="text-sm text-slate-500 font-medium">
+          Đang tải bài học...
+        </p>
       </div>
     );
   }
@@ -80,7 +82,9 @@ export default function KanjiFlashcardsPage() {
   if (!lesson) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-in fade-in">
-        <h2 className="text-2xl font-bold text-slate-800">Không tìm thấy bài học</h2>
+        <h2 className="text-2xl font-bold text-slate-800">
+          Không tìm thấy bài học
+        </h2>
         <Button onClick={() => router.push('/kanji-lessons')} variant="outline">
           Quay lại
         </Button>
@@ -91,8 +95,13 @@ export default function KanjiFlashcardsPage() {
   if (cards.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-in fade-in">
-        <h2 className="text-2xl font-bold text-slate-800">Bài học chưa có chữ Hán</h2>
-        <Button onClick={() => router.push(`/lessons/${lesson.id}/edit`)} variant="outline">
+        <h2 className="text-2xl font-bold text-slate-800">
+          Bài học chưa có chữ Hán
+        </h2>
+        <Button
+          onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
+          variant="outline"
+        >
           Thêm chữ Hán
         </Button>
       </div>
@@ -107,7 +116,11 @@ export default function KanjiFlashcardsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href={`/kanji-lessons/${id}`}>
-            <Button variant="ghost" size="icon" className="text-slate-500 hover:text-slate-900">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-slate-500 hover:text-slate-900"
+            >
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>

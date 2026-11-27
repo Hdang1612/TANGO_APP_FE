@@ -12,7 +12,8 @@ export default function EditGrammarPage() {
   const params = useParams();
   const id = params?.id as string;
 
-  const { grammars, fetchGrammarGroups, updateGrammar, isLoading } = useGrammarStore();
+  const { grammars, fetchGrammarGroups, updateGrammar, isLoading } =
+    useGrammarStore();
   const [grammar, setGrammar] = useState<Grammar | null>(null);
 
   useEffect(() => {

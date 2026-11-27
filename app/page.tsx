@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useState, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useStore } from "@/store/useStore";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useStore } from '@/store/useStore';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   BookOpen,
   Layers,
@@ -33,38 +33,39 @@ import {
   BookMarked,
   Brush,
   Sparkles,
-} from "lucide-react";
-import GrammarTab from "@/components/GrammarTab";
-import { Pagination } from "@/components/ui/pagination";
-import TestConfigDialog from "@/components/TestConfigDialog";
+} from 'lucide-react';
+import GrammarTab from '@/components/GrammarTab';
+import { Pagination } from '@/components/ui/pagination';
+import TestConfigDialog from '@/components/TestConfigDialog';
 
-type Tab = "vocabulary" | "grammar" | "kanji";
+type Tab = 'vocabulary' | 'grammar' | 'kanji';
 
 function HomeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const tabParam = searchParams.get("tab") as Tab | null;
+  const tabParam = searchParams.get('tab') as Tab | null;
 
-  const { lessons, pagination, deleteLesson, fetchLessons, isLoading } = useStore();
+  const { lessons, pagination, deleteLesson, fetchLessons, isLoading } =
+    useStore();
   const [lessonToDelete, setLessonToDelete] = useState<string | null>(null);
   const [testDialogOpen, setTestDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>(
-    tabParam === "grammar" ? "grammar" : "vocabulary"
+    tabParam === 'grammar' ? 'grammar' : 'vocabulary',
   );
   const [currentPage, setCurrentPage] = useState(1);
   const limit = 9;
 
   useEffect(() => {
-    if (activeTab === "vocabulary") {
-      fetchLessons({ type: "vocabulary", page: currentPage, limit });
+    if (activeTab === 'vocabulary') {
+      fetchLessons({ type: 'vocabulary', page: currentPage, limit });
     }
   }, [activeTab, currentPage, fetchLessons]);
 
   useEffect(() => {
-    if (tabParam === "grammar") {
-      setActiveTab("grammar");
+    if (tabParam === 'grammar') {
+      setActiveTab('grammar');
     } else {
-      setActiveTab("vocabulary");
+      setActiveTab('vocabulary');
     }
   }, [tabParam]);
 
@@ -78,32 +79,32 @@ function HomeContent() {
       if (targetPage !== currentPage) {
         setCurrentPage(targetPage);
       } else {
-        fetchLessons({ type: "vocabulary", page: targetPage, limit });
+        fetchLessons({ type: 'vocabulary', page: targetPage, limit });
       }
     }
   };
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     {
-      id: "vocabulary",
-      label: "Từ vựng",
+      id: 'vocabulary',
+      label: 'Từ vựng',
       icon: <Languages className="w-4 h-4" />,
     },
     {
-      id: "grammar",
-      label: "Ngữ pháp",
+      id: 'grammar',
+      label: 'Ngữ pháp',
       icon: <BookMarked className="w-4 h-4" />,
     },
     {
-      id: "kanji",
-      label: "Hán tự",
+      id: 'kanji',
+      label: 'Hán tự',
       icon: <Brush className="w-4 h-4" />,
     },
   ];
 
   // Only show lessons that have vocabularies
   const vocabLessons = lessons.filter(
-    (lesson) => lesson.vocabularies && lesson.vocabularies.length > 0
+    (lesson) => lesson.vocabularies && lesson.vocabularies.length > 0,
   );
 
   return (
@@ -115,17 +116,17 @@ function HomeContent() {
             <button
               key={tab.id}
               onClick={() => {
-                if (tab.id === "kanji") {
-                  router.push("/kanji-lessons");
+                if (tab.id === 'kanji') {
+                  router.push('/kanji-lessons');
                 } else {
                   setActiveTab(tab.id);
-                  router.replace(tab.id === "grammar" ? "/?tab=grammar" : "/");
+                  router.replace(tab.id === 'grammar' ? '/?tab=grammar' : '/');
                 }
               }}
               className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-lg border-b-2 transition-all duration-200 cursor-pointer ${
-                activeTab === tab.id && tab.id !== "kanji"
-                  ? "border-blue-600 text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-400"
-                  : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 dark:hover:text-slate-300"
+                activeTab === tab.id && tab.id !== 'kanji'
+                  ? 'border-blue-600 text-blue-600 bg-blue-50 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-400'
+                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 dark:hover:text-slate-300'
               }`}
             >
               {tab.icon}
@@ -136,7 +137,7 @@ function HomeContent() {
       </div>
 
       {/* Vocabulary Tab Content */}
-      {activeTab === "vocabulary" && (
+      {activeTab === 'vocabulary' && (
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
@@ -184,112 +185,110 @@ function HomeContent() {
           ) : (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {vocabLessons.map((lesson) => (
-                <Card
-                  key={lesson.id}
-                  onClick={() => router.push(`/lessons/${lesson.id}`)}
-                  className="group hover:shadow-xl transition-all duration-300 border-slate-200 hover:border-blue-200 dark:border-slate-800 dark:hover:border-blue-900 bg-white dark:bg-slate-900 overflow-hidden cursor-pointer"
-                >
-                  <CardHeader className="pb-4">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="text-xl line-clamp-1">
-                          {lesson.title}
-                        </CardTitle>
-                        <CardDescription className="line-clamp-2 mt-1 h-10">
-                          {lesson.description}
-                        </CardDescription>
-                      </div>
-                      <div
-                        className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Link href={`/lessons/${lesson.id}/edit`}>
+                {vocabLessons.map((lesson) => (
+                  <Card
+                    key={lesson.id}
+                    onClick={() => router.push(`/lessons/${lesson.id}`)}
+                    className="group hover:shadow-xl transition-all duration-300 border-slate-200 hover:border-blue-200 dark:border-slate-800 dark:hover:border-blue-900 bg-white dark:bg-slate-900 overflow-hidden cursor-pointer"
+                  >
+                    <CardHeader className="pb-4">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="text-xl line-clamp-1">
+                            {lesson.title}
+                          </CardTitle>
+                          <CardDescription className="line-clamp-2 mt-1 h-10">
+                            {lesson.description}
+                          </CardDescription>
+                        </div>
+                        <div
+                          className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Link href={`/lessons/${lesson.id}/edit`}>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-slate-500 hover:text-blue-600 hover:bg-blue-50"
+                            >
+                              <Edit2 className="h-4 w-4" />
+                            </Button>
+                          </Link>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-slate-500 hover:text-blue-600 hover:bg-blue-50"
+                            className="h-8 w-8 text-slate-500 hover:text-red-600 hover:bg-red-50"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLessonToDelete(lesson.id);
+                            }}
                           >
-                            <Edit2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
-                        </Link>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-slate-500 hover:text-red-600 hover:bg-red-50"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setLessonToDelete(lesson.id);
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        </div>
                       </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pb-4">
-                    <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 font-medium">
-                      <Layers className="w-4 h-4 text-slate-400" />
-                      {lesson.vocabularies?.length || 0}{" "}
-                      {(lesson.vocabularies?.length || 0) === 1
-                        ? "từ"
-                        : "từ"}
-                    </div>
-                  </CardContent>
-                  <CardFooter
-                    className="pt-4 border-t border-slate-100 dark:border-slate-800 flex gap-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <Link
-                      href={`/lessons/${lesson.id}/study`}
-                      className="flex-1"
+                    </CardHeader>
+                    <CardContent className="pb-4">
+                      <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 font-medium">
+                        <Layers className="w-4 h-4 text-slate-400" />
+                        {lesson.vocabularies?.length || 0}{' '}
+                        {(lesson.vocabularies?.length || 0) === 1 ? 'từ' : 'từ'}
+                      </div>
+                    </CardContent>
+                    <CardFooter
+                      className="pt-4 border-t border-slate-100 dark:border-slate-800 flex gap-2"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Button
-                        variant="default"
-                        className="w-full bg-slate-900 hover:bg-slate-800 text-white gap-2"
+                      <Link
+                        href={`/lessons/${lesson.id}/study`}
+                        className="flex-1"
                       >
-                        <Presentation className="w-4 h-4" />
-                        Flashcard
-                      </Button>
-                    </Link>
-                    <Link
-                      href={`/lessons/${lesson.id}/quiz`}
-                      className="flex-1"
-                    >
-                      <Button
-                        variant="outline"
-                        className="w-full gap-2 border-slate-200 hover:bg-slate-50 hover:text-blue-700"
+                        <Button
+                          variant="default"
+                          className="w-full bg-slate-900 hover:bg-slate-800 text-white gap-2"
+                        >
+                          <Presentation className="w-4 h-4" />
+                          Flashcard
+                        </Button>
+                      </Link>
+                      <Link
+                        href={`/lessons/${lesson.id}/quiz`}
+                        className="flex-1"
                       >
-                        <BookOpen className="w-4 h-4" />
-                        Quiz
-                      </Button>
-                    </Link>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
+                        <Button
+                          variant="outline"
+                          className="w-full gap-2 border-slate-200 hover:bg-slate-50 hover:text-blue-700"
+                        >
+                          <BookOpen className="w-4 h-4" />
+                          Quiz
+                        </Button>
+                      </Link>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
 
-            {pagination && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={pagination.totalPages}
-                totalItems={pagination.total}
-                pageSize={limit}
-                itemLabel="bài học"
-                theme="blue"
-                onPageChange={(page) => {
-                  setCurrentPage(page);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-              />
-            )}
-          </>
-        )}
-      </div>
-    )}
+              {pagination && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={pagination.totalPages}
+                  totalItems={pagination.total}
+                  pageSize={limit}
+                  itemLabel="bài học"
+                  theme="blue"
+                  onPageChange={(page) => {
+                    setCurrentPage(page);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                />
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {/* Grammar Tab Content */}
-      {activeTab === "grammar" && <GrammarTab />}
+      {activeTab === 'grammar' && <GrammarTab />}
 
       <Dialog
         open={!!lessonToDelete}
@@ -299,8 +298,8 @@ function HomeContent() {
           <DialogHeader>
             <DialogTitle>Bạn có chắc chắn muốn xóa?</DialogTitle>
             <DialogDescription>
-              Hành động này không thể hoàn tác. Bài học và toàn bộ từ vựng sẽ
-              bị xóa vĩnh viễn.
+              Hành động này không thể hoàn tác. Bài học và toàn bộ từ vựng sẽ bị
+              xóa vĩnh viễn.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-4 gap-2 sm:gap-0">

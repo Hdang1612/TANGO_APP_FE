@@ -1,13 +1,19 @@
-import { create } from "zustand";
-import { Lesson, Vocabulary, Kanji, PaginationMeta, PaginatedResponse } from "@/types";
-import { toast } from "sonner";
-import axios from "axios";
-import { api } from "@/lib/api";
+import { create } from 'zustand';
+import {
+  Lesson,
+  Vocabulary,
+  Kanji,
+  PaginationMeta,
+  PaginatedResponse,
+} from '@/types';
+import { toast } from 'sonner';
+import axios from 'axios';
+import { api } from '@/lib/api';
 
 export interface FetchLessonsParams {
   page?: number;
   limit?: number;
-  type?: "vocabulary" | "kanji";
+  type?: 'vocabulary' | 'kanji';
 }
 
 interface AppState {
@@ -15,17 +21,19 @@ interface AppState {
   pagination: PaginationMeta | null;
   isLoading: boolean;
   error: string | null;
-  fetchLessons: (params?: FetchLessonsParams) => Promise<PaginatedResponse<Lesson> | Lesson[]>;
+  fetchLessons: (
+    params?: FetchLessonsParams,
+  ) => Promise<PaginatedResponse<Lesson> | Lesson[]>;
   fetchLessonById: (id: string) => Promise<Lesson | null>;
   fetchTestVocabularies: (limit?: number) => Promise<Vocabulary[]>;
   fetchTestKanjis: (limit?: number) => Promise<Kanji[]>;
   addLesson: (lesson: Lesson) => Promise<void>;
   updateLesson: (
-    id: string, 
-    lesson: Partial<Omit<Lesson, "vocabularies" | "kanjis">> & {
-      vocabularies?: (Omit<Vocabulary, "id"> & { id?: string })[];
-      kanjis?: (Omit<Kanji, "id"> & { id?: string })[];
-    }
+    id: string,
+    lesson: Partial<Omit<Lesson, 'vocabularies' | 'kanjis'>> & {
+      vocabularies?: (Omit<Vocabulary, 'id'> & { id?: string })[];
+      kanjis?: (Omit<Kanji, 'id'> & { id?: string })[];
+    },
   ) => Promise<void>;
   deleteLesson: (id: string) => Promise<void>;
 }
@@ -46,10 +54,13 @@ export const useStore = create<AppState>((set) => ({
   fetchLessons: async (params?: FetchLessonsParams) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await api.get<PaginatedResponse<Lesson> | Lesson[]>("/lessons", {
-        params,
-        skipLoading: true,
-      });
+      const response = await api.get<PaginatedResponse<Lesson> | Lesson[]>(
+        '/lessons',
+        {
+          params,
+          skipLoading: true,
+        },
+      );
       const data = response.data;
       if (Array.isArray(data)) {
         set({
@@ -77,7 +88,7 @@ export const useStore = create<AppState>((set) => ({
         return data;
       }
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, "Failed to fetch lessons");
+      const errorMessage = getErrorMessage(error, 'Failed to fetch lessons');
       set({ error: errorMessage, isLoading: false });
       toast.error(errorMessage);
       throw error;
@@ -87,20 +98,23 @@ export const useStore = create<AppState>((set) => ({
   fetchLessonById: async (id: string) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await api.get<Lesson>(`/lessons/${id}`, { skipLoading: true });
+      const response = await api.get<Lesson>(`/lessons/${id}`, {
+        skipLoading: true,
+      });
       const data = response.data;
       set((state) => {
         const index = state.lessons.findIndex((l) => l.id === id);
         return {
-          lessons: index >= 0
-            ? state.lessons.map((l) => (l.id === id ? data : l))
-            : [...state.lessons, data],
+          lessons:
+            index >= 0
+              ? state.lessons.map((l) => (l.id === id ? data : l))
+              : [...state.lessons, data],
           isLoading: false,
         };
       });
       return data;
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, "Failed to fetch lesson");
+      const errorMessage = getErrorMessage(error, 'Failed to fetch lesson');
       set({ error: errorMessage, isLoading: false });
       return null;
     }
@@ -108,17 +122,17 @@ export const useStore = create<AppState>((set) => ({
 
   addLesson: async (lesson) => {
     try {
-      const response = await api.post<Lesson>(
-        "/lessons",
-        {
-          title: lesson.title,
-          description: lesson.description,
-          vocabularies: lesson.vocabularies?.map((v) => ({
+      const response = await api.post<Lesson>('/lessons', {
+        title: lesson.title,
+        description: lesson.description,
+        vocabularies:
+          lesson.vocabularies?.map((v) => ({
             japanese: v.japanese,
             vietnamese: v.vietnamese,
             hanViet: v.hanViet,
           })) || [],
-          kanjis: lesson.kanjis?.map((k) => ({
+        kanjis:
+          lesson.kanjis?.map((k) => ({
             character: k.character,
             meaning: k.meaning,
             hanViet: k.hanViet,
@@ -126,19 +140,19 @@ export const useStore = create<AppState>((set) => ({
             kunYomi: k.kunYomi,
             mnemonic: k.mnemonic,
             mnemonicTip: k.mnemonicTip,
-            examples: k.examples?.map(e => ({
-              word: e.word,
-              reading: e.reading,
-              meaning: e.meaning
-            })) || []
+            examples:
+              k.examples?.map((e) => ({
+                word: e.word,
+                reading: e.reading,
+                meaning: e.meaning,
+              })) || [],
           })) || [],
-        }
-      );
+      });
       const newLesson = response.data;
       set((state) => ({ lessons: [...state.lessons, newLesson] }));
-      toast.success("Lesson created successfully!");
+      toast.success('Lesson created successfully!');
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, "Failed to create lesson");
+      const errorMessage = getErrorMessage(error, 'Failed to create lesson');
       console.error(error);
       toast.error(errorMessage);
       throw error;
@@ -147,19 +161,16 @@ export const useStore = create<AppState>((set) => ({
 
   updateLesson: async (id, updatedFields) => {
     try {
-      const response = await api.put<Lesson>(
-        `/lessons/${id}`,
-        updatedFields
-      );
+      const response = await api.put<Lesson>(`/lessons/${id}`, updatedFields);
       const updatedLesson = response.data;
       set((state) => ({
         lessons: state.lessons.map((lesson) =>
           lesson.id === id ? updatedLesson : lesson,
         ),
       }));
-      toast.success("Lesson updated successfully!");
+      toast.success('Lesson updated successfully!');
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, "Failed to update lesson");
+      const errorMessage = getErrorMessage(error, 'Failed to update lesson');
       console.error(error);
       toast.error(errorMessage);
       throw error;
@@ -172,9 +183,9 @@ export const useStore = create<AppState>((set) => ({
       set((state) => ({
         lessons: state.lessons.filter((lesson) => lesson.id !== id),
       }));
-      toast.success("Lesson deleted successfully!");
+      toast.success('Lesson deleted successfully!');
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, "Failed to delete lesson");
+      const errorMessage = getErrorMessage(error, 'Failed to delete lesson');
       console.error(error);
       toast.error(errorMessage);
     }
@@ -182,13 +193,19 @@ export const useStore = create<AppState>((set) => ({
 
   fetchTestVocabularies: async (limit = 20) => {
     try {
-      const response = await api.get<Vocabulary[]>("/lessons/test-vocabularies", {
-        params: { limit },
-        skipLoading: true,
-      });
+      const response = await api.get<Vocabulary[]>(
+        '/lessons/test-vocabularies',
+        {
+          params: { limit },
+          skipLoading: true,
+        },
+      );
       return response.data;
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, "Failed to fetch test vocabularies");
+      const errorMessage = getErrorMessage(
+        error,
+        'Failed to fetch test vocabularies',
+      );
       toast.error(errorMessage);
       throw error;
     }
@@ -196,13 +213,16 @@ export const useStore = create<AppState>((set) => ({
 
   fetchTestKanjis: async (limit = 20) => {
     try {
-      const response = await api.get<Kanji[]>("/kanjis/test-kanjis", {
+      const response = await api.get<Kanji[]>('/kanjis/test-kanjis', {
         params: { limit },
         skipLoading: true,
       });
       return response.data;
     } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error, "Failed to fetch test kanjis");
+      const errorMessage = getErrorMessage(
+        error,
+        'Failed to fetch test kanjis',
+      );
       toast.error(errorMessage);
       throw error;
     }

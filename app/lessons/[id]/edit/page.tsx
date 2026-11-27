@@ -9,7 +9,7 @@ export default function EditLessonPage() {
   const params = useParams();
   const router = useRouter();
   const id = params?.id as string;
-  
+
   const { lessons, fetchLessons, fetchLessonById, isLoading } = useStore();
   const lesson = lessons.find((l) => l.id === id);
   const updateLesson = useStore((state) => state.updateLesson);
@@ -31,7 +31,9 @@ export default function EditLessonPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-3 animate-in fade-in">
         <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-slate-500 font-medium">Đang tải bài học...</p>
+        <p className="text-sm text-slate-500 font-medium">
+          Đang tải bài học...
+        </p>
       </div>
     );
   }
@@ -39,8 +41,13 @@ export default function EditLessonPage() {
   if (!lesson) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-in fade-in">
-        <h2 className="text-2xl font-bold text-slate-800">Không tìm thấy bài học</h2>
-        <button onClick={() => router.push('/')} className="px-4 py-2 bg-slate-100 rounded-md cursor-pointer">
+        <h2 className="text-2xl font-bold text-slate-800">
+          Không tìm thấy bài học
+        </h2>
+        <button
+          onClick={() => router.push('/')}
+          className="px-4 py-2 bg-slate-100 rounded-md cursor-pointer"
+        >
           Quay lại danh sách
         </button>
       </div>
@@ -62,7 +69,7 @@ export default function EditLessonPage() {
   };
 
   return (
-    <LessonForm 
+    <LessonForm
       mode="vocabulary"
       initialData={lesson}
       pageTitle="Chỉnh sửa bài học từ vựng"

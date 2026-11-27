@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useCallback, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { useStore } from "@/store/useStore";
-import { Vocabulary } from "@/types";
-import { VocabularyQuizView } from "@/components/quiz/VocabularyQuizView";
-import { VocabularyTypingQuizView } from "@/components/quiz/VocabularyTypingQuizView";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useStore } from '@/store/useStore';
+import { Vocabulary } from '@/types';
+import { VocabularyQuizView } from '@/components/quiz/VocabularyQuizView';
+import { VocabularyTypingQuizView } from '@/components/quiz/VocabularyTypingQuizView';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 function VocabularyTestContent() {
   const searchParams = useSearchParams();
-  const sizeParam = searchParams.get("size");
-  const modeParam = searchParams.get("mode");
+  const sizeParam = searchParams.get('size');
+  const modeParam = searchParams.get('mode');
 
   const size = Math.max(1, Math.min(100, Number(sizeParam) || 20));
-  const mode = modeParam === "typing" ? "typing" : "quiz";
+  const mode = modeParam === 'typing' ? 'typing' : 'quiz';
 
   const { fetchTestVocabularies } = useStore();
   const [words, setWords] = useState<Vocabulary[]>([]);
@@ -30,7 +30,7 @@ function VocabularyTestContent() {
       const data = await fetchTestVocabularies(size);
       setWords(data);
     } catch {
-      setError("Không thể tải ngân hàng câu hỏi kiểm tra.");
+      setError('Không thể tải ngân hàng câu hỏi kiểm tra.');
     } finally {
       setIsLoading(false);
     }
@@ -60,13 +60,18 @@ function VocabularyTestContent() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 max-w-md mx-auto">
         <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-          {error || "Chưa có đủ từ vựng để tạo bài test"}
+          {error || 'Chưa có đủ từ vựng để tạo bài test'}
         </h2>
         <p className="text-slate-500 text-sm">
-          Vui lòng thêm thêm từ vựng vào các bài học trước khi tiến hành làm bài test.
+          Vui lòng thêm thêm từ vựng vào các bài học trước khi tiến hành làm bài
+          test.
         </p>
         <div className="flex gap-3">
-          <Button onClick={loadData} variant="outline" className="cursor-pointer">
+          <Button
+            onClick={loadData}
+            variant="outline"
+            className="cursor-pointer"
+          >
             Thử lại
           </Button>
           <Link href="/">
@@ -79,7 +84,7 @@ function VocabularyTestContent() {
     );
   }
 
-  if (mode === "typing") {
+  if (mode === 'typing') {
     return (
       <VocabularyTypingQuizView
         words={words}
@@ -116,4 +121,3 @@ export default function VocabularyTestPage() {
     </Suspense>
   );
 }
-

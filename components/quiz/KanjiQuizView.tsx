@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardFooter,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -16,9 +16,9 @@ import {
   RotateCcw,
   Home,
   Award,
-} from "lucide-react";
-import Link from "next/link";
-import { Kanji } from "@/types";
+} from 'lucide-react';
+import Link from 'next/link';
+import { Kanji } from '@/types';
 
 interface KanjiQuestion {
   kanji: Kanji;
@@ -37,23 +37,24 @@ function buildOptions(kanjis: Kanji[], correctKanji: Kanji) {
 
   const correctOption = {
     meaning: correctKanji.meaning,
-    onYomi: correctKanji.onYomi || "",
-    kunYomi: correctKanji.kunYomi || "",
-    hanViet: correctKanji.hanViet || "",
+    onYomi: correctKanji.onYomi || '',
+    kunYomi: correctKanji.kunYomi || '',
+    hanViet: correctKanji.hanViet || '',
   };
   const distractors = shuffled.map((k) => ({
     meaning: k.meaning,
-    onYomi: k.onYomi || "",
-    kunYomi: k.kunYomi || "",
-    hanViet: k.hanViet || "",
+    onYomi: k.onYomi || '',
+    kunYomi: k.kunYomi || '',
+    hanViet: k.hanViet || '',
   }));
 
   const allOptions = [correctOption, ...distractors].sort(
-    () => 0.5 - Math.random()
+    () => 0.5 - Math.random(),
   );
   const correctAnswerIndex = allOptions.findIndex(
     (o) =>
-      o.meaning === correctOption.meaning && o.hanViet === correctOption.hanViet
+      o.meaning === correctOption.meaning &&
+      o.hanViet === correctOption.hanViet,
   );
 
   return { options: allOptions, correctAnswerIndex };
@@ -69,9 +70,9 @@ interface KanjiQuizViewProps {
 
 export function KanjiQuizView({
   kanjis,
-  title = "Bài kiểm tra Hán tự",
-  subtitle = "Trắc nghiệm Hán tự",
-  backHref = "/kanji-lessons",
+  title = 'Bài kiểm tra Hán tự',
+  subtitle = 'Trắc nghiệm Hán tự',
+  backHref = '/kanji-lessons',
   onRetake,
 }: KanjiQuizViewProps) {
   const [questions, setQuestions] = useState<KanjiQuestion[]>([]);
@@ -173,10 +174,10 @@ export function KanjiQuizView({
             </div>
             <p className="text-lg text-slate-500">
               {score === questions.length
-                ? "Thần đồng Hán tự! Điểm tuyệt đối! 🏆"
+                ? 'Thần đồng Hán tự! Điểm tuyệt đối! 🏆'
                 : score >= questions.length / 2
-                ? "Làm rất tốt! Bạn đã nhớ được rất nhiều chữ Hán. 👍"
-                : "Tiếp tục cố gắng ôn tập nhé! 💪"}
+                  ? 'Làm rất tốt! Bạn đã nhớ được rất nhiều chữ Hán. 👍'
+                  : 'Tiếp tục cố gắng ôn tập nhé! 💪'}
             </p>
           </CardContent>
           <CardFooter className="flex flex-col sm:flex-row gap-4 justify-center pb-8">
@@ -248,22 +249,22 @@ export function KanjiQuizView({
               const isSelected = selectedOption === idx;
 
               let btnClass =
-                "h-auto min-h-20 py-3.5 text-left font-medium justify-start px-5 border-2 transition-all cursor-pointer whitespace-normal flex-col items-start gap-1 ";
+                'h-auto min-h-20 py-3.5 text-left font-medium justify-start px-5 border-2 transition-all cursor-pointer whitespace-normal flex-col items-start gap-1 ';
 
               if (selectedOption !== null) {
                 if (isCorrect) {
                   btnClass +=
-                    "bg-green-100 border-green-500 text-green-900 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300 dark:border-green-600";
+                    'bg-green-100 border-green-500 text-green-900 hover:bg-green-100 dark:bg-green-900/40 dark:text-green-300 dark:border-green-600';
                 } else if (isSelected && !isCorrect) {
                   btnClass +=
-                    "bg-red-100 border-red-500 text-red-900 hover:bg-red-100 dark:bg-red-900/40 dark:text-red-300 dark:border-red-600";
+                    'bg-red-100 border-red-500 text-red-900 hover:bg-red-100 dark:bg-red-900/40 dark:text-red-300 dark:border-red-600';
                 } else {
                   btnClass +=
-                    "opacity-50 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950";
+                    'opacity-50 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950';
                 }
               } else {
                 btnClass +=
-                  "bg-white dark:bg-slate-950 hover:border-purple-400 hover:bg-purple-50/60 dark:hover:bg-slate-900 border-slate-200 dark:border-slate-800";
+                  'bg-white dark:bg-slate-950 hover:border-purple-400 hover:bg-purple-50/60 dark:hover:bg-slate-900 border-slate-200 dark:border-slate-800';
               }
 
               return (
@@ -291,7 +292,7 @@ export function KanjiQuizView({
                   {(option.onYomi || option.kunYomi) && (
                     <div className="text-xs text-purple-600 dark:text-purple-400 mt-0.5">
                       {option.onYomi && `Âm On: ${option.onYomi}`}
-                      {option.onYomi && option.kunYomi && " · "}
+                      {option.onYomi && option.kunYomi && ' · '}
                       {option.kunYomi && `Âm Kun: ${option.kunYomi}`}
                     </div>
                   )}
@@ -306,4 +307,3 @@ export function KanjiQuizView({
 }
 
 export default KanjiQuizView;
-
