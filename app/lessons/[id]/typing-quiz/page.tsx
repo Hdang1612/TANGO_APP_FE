@@ -19,6 +19,7 @@ import {
 import Link from 'next/link';
 import { JapaneseInput } from '@/components/JapaneseInput';
 import { normalizeJapanese } from '@/lib/kana';
+import { useIsAdmin } from '@/store/useAuthStore';
 
 interface Question {
   word: { id: string; japanese: string; vietnamese: string; hanViet?: string };
@@ -37,6 +38,7 @@ type FeedbackState = 'idle' | 'correct' | 'wrong' | 'skipped';
 export default function TypingQuizPage() {
   const params = useParams();
   const router = useRouter();
+  const isAdmin = useIsAdmin();
   const id = params?.id as string;
 
   const { lessons, fetchLessons, fetchLessonById, isLoading } = useStore();
@@ -369,12 +371,14 @@ export default function TypingQuizPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 animate-in fade-in">
         <h2 className="text-2xl font-bold text-slate-800">Not enough words</h2>
-        <Button
-          onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
-          variant="outline"
-        >
-          Thêm từ
-        </Button>
+        {isAdmin && (
+          <Button
+            onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
+            variant="outline"
+          >
+            Thêm từ
+          </Button>
+        )}
       </div>
     );
   }

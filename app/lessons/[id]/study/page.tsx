@@ -8,10 +8,12 @@ import { ArrowLeft, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { SpeakButton } from '@/components/SpeakButton';
 import { vocabularySpeechText } from '@/lib/speech';
+import { useIsAdmin } from '@/store/useAuthStore';
 
 export default function StudyFlashcardsPage() {
   const params = useParams();
   const router = useRouter();
+  const isAdmin = useIsAdmin();
   const id = params?.id as string;
 
   const { lessons, fetchLessons, fetchLessonById, isLoading } = useStore();
@@ -108,12 +110,14 @@ export default function StudyFlashcardsPage() {
         <h2 className="text-2xl font-bold text-slate-800">
           No words in this lesson
         </h2>
-        <Button
-          onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
-          variant="outline"
-        >
-          Add Words
-        </Button>
+        {isAdmin && (
+          <Button
+            onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
+            variant="outline"
+          >
+            Add Words
+          </Button>
+        )}
       </div>
     );
   }

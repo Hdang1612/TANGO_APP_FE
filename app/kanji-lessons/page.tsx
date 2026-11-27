@@ -36,11 +36,13 @@ import {
 } from 'lucide-react';
 import { Pagination } from '@/components/ui/pagination';
 import TestConfigDialog from '@/components/TestConfigDialog';
+import { useIsAdmin } from '@/store/useAuthStore';
 
 type Tab = 'vocabulary' | 'grammar' | 'kanji';
 
 export default function KanjiLessonsPage() {
   const router = useRouter();
+  const isAdmin = useIsAdmin();
   const { lessons, pagination, fetchLessons, deleteLesson, isLoading } =
     useStore();
   const [lessonToDelete, setLessonToDelete] = useState<string | null>(null);
@@ -141,12 +143,14 @@ export default function KanjiLessonsPage() {
             <Sparkles className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             Làm bài test
           </Button>
-          <Link href="/kanji-lessons/create">
-            <Button className="bg-purple-600 hover:bg-purple-700 text-white gap-2 shadow-lg hover:shadow-purple-600/25 transition-all cursor-pointer">
-              <PlusCircle className="w-5 h-5" />
-              Tạo bài học mới
-            </Button>
-          </Link>
+          {isAdmin && (
+            <Link href="/kanji-lessons/create">
+              <Button className="bg-purple-600 hover:bg-purple-700 text-white gap-2 shadow-lg hover:shadow-purple-600/25 transition-all cursor-pointer">
+                <PlusCircle className="w-5 h-5" />
+                Tạo bài học mới
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -164,14 +168,18 @@ export default function KanjiLessonsPage() {
           <h3 className="text-lg font-medium text-slate-700 dark:text-slate-300">
             Chưa có bài học Hán tự nào
           </h3>
-          <p className="text-slate-500 dark:text-slate-400 mb-6">
-            Tạo bài học mới và thêm chữ Hán vào để bắt đầu.
-          </p>
-          <Link href="/kanji-lessons/create">
-            <Button variant="outline" className="cursor-pointer">
-              Tạo bài học Hán tự
-            </Button>
-          </Link>
+          {isAdmin && (
+            <p className="text-slate-500 dark:text-slate-400 mb-6">
+              Tạo bài học mới và thêm chữ Hán vào để bắt đầu.
+            </p>
+          )}
+          {isAdmin && (
+            <Link href="/kanji-lessons/create">
+              <Button variant="outline" className="cursor-pointer">
+                Tạo bài học Hán tự
+              </Button>
+            </Link>
+          )}
         </div>
       ) : (
         <>
@@ -194,6 +202,7 @@ export default function KanjiLessonsPage() {
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
                       <div
+                        hidden={!isAdmin}
                         className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={(e) => e.stopPropagation()}
                       >

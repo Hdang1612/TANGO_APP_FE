@@ -8,10 +8,12 @@ import { ArrowLeft, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { SpeakButton } from '@/components/SpeakButton';
 import { readingSpeechText } from '@/lib/speech';
+import { useIsAdmin } from '@/store/useAuthStore';
 
 export default function KanjiFlashcardsPage() {
   const params = useParams();
   const router = useRouter();
+  const isAdmin = useIsAdmin();
   const id = params?.id as string;
 
   const { lessons, fetchLessons, fetchLessonById, isLoading } = useStore();
@@ -100,12 +102,14 @@ export default function KanjiFlashcardsPage() {
         <h2 className="text-2xl font-bold text-slate-800">
           Bài học chưa có chữ Hán
         </h2>
-        <Button
-          onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
-          variant="outline"
-        >
-          Thêm chữ Hán
-        </Button>
+        {isAdmin && (
+          <Button
+            onClick={() => router.push(`/lessons/${lesson.id}/edit`)}
+            variant="outline"
+          >
+            Thêm chữ Hán
+          </Button>
+        )}
       </div>
     );
   }

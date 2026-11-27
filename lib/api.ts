@@ -1,5 +1,6 @@
 import axios, { InternalAxiosRequestConfig } from 'axios';
 import { useLoadingStore } from '@/store/useLoadingStore';
+import { getToken } from '@/lib/authToken';
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -16,11 +17,22 @@ export const api = axios.create({
   },
 });
 
+let unauthorizedHandler: () => void = () => {};
+
+/** Gọi khi server từ chối token đang dùng */
+export function onUnauthorized(handler: () => void) {
+  unauthorizedHandler = handler;
+}
+
 // Request Interceptor: Activate global loading overlay
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     if (!config.skipLoading) {
       useLoadingStore.getState().startLoading();
+    }
+    const token = getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
@@ -41,6 +53,15 @@ api.interceptors.response.use(
   (error) => {
     if (!error.config?.skipLoading) {
       useLoadingStore.getState().stopLoading();
+    }
+    // Bỏ qua request gửi bằng token cũ, ví dụ vừa đăng nhập lại
+    const token = getToken();
+    if (
+      error.response?.status === 401 &&
+      token &&
+      error.config?.headers?.Authorization === `Bearer ${token}`
+    ) {
+      unauthorizedHandler();
     }
     return Promise.reject(error);
   },

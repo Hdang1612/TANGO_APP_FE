@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Presentation, BookOpen, Edit2 } from 'lucide-react';
 import { SpeakButton } from '@/components/SpeakButton';
 import { readingSpeechText } from '@/lib/speech';
+import { useIsAdmin } from '@/store/useAuthStore';
 
 export default function KanjiLessonDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const isAdmin = useIsAdmin();
   const id = params.id as string;
   const { lessons, fetchLessonById, isLoading } = useStore();
   const lesson = lessons.find((l) => l.id === id);
@@ -59,18 +61,20 @@ export default function KanjiLessonDetailPage() {
           </div>
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
-          <Link
-            href={`/kanji-lessons/${lesson.id}/edit`}
-            className="flex-1 sm:flex-none"
-          >
-            <Button
-              variant="outline"
-              className="w-full gap-2 border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 cursor-pointer"
+          {isAdmin && (
+            <Link
+              href={`/kanji-lessons/${lesson.id}/edit`}
+              className="flex-1 sm:flex-none"
             >
-              <Edit2 className="w-4 h-4" />
-              Chỉnh sửa
-            </Button>
-          </Link>
+              <Button
+                variant="outline"
+                className="w-full gap-2 border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 cursor-pointer"
+              >
+                <Edit2 className="w-4 h-4" />
+                Chỉnh sửa
+              </Button>
+            </Link>
+          )}
           <Link
             href={`/kanji-lessons/${lesson.id}/study`}
             className="flex-1 sm:flex-none"

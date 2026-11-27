@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Pagination } from '@/components/ui/pagination';
+import { useIsAdmin } from '@/store/useAuthStore';
 
 // ─── Grammar Card ─────────────────────────────────────────────────────────────
 
@@ -40,6 +41,7 @@ function GrammarCard({
   onDelete: (id: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const isAdmin = useIsAdmin();
   const examples =
     (grammar.examples as { japanese: string; vietnamese?: string }[]) || [];
 
@@ -73,31 +75,35 @@ function GrammarCard({
             </p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
-            <Link
-              href={`/grammar/${grammar.id}/edit`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-slate-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950/40 cursor-pointer"
-                title="Chỉnh sửa ngữ pháp"
-              >
-                <Edit2 className="w-3.5 h-3.5" />
-              </Button>
-            </Link>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(grammar.id);
-              }}
-              title="Xóa ngữ pháp"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </Button>
+            {isAdmin && (
+              <>
+                <Link
+                  href={`/grammar/${grammar.id}/edit`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-slate-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950/40 cursor-pointer"
+                    title="Chỉnh sửa ngữ pháp"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </Button>
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(grammar.id);
+                  }}
+                  title="Xóa ngữ pháp"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </>
+            )}
             <div className="p-1 text-slate-400">
               {expanded ? (
                 <ChevronDown className="w-4 h-4" />
@@ -253,6 +259,7 @@ function GroupFormDialog({
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function GrammarTab() {
+  const isAdmin = useIsAdmin();
   const {
     grammars,
     grammarGroups,
@@ -347,7 +354,7 @@ export default function GrammarTab() {
             Quản lý các mẫu ngữ pháp tiếng Nhật theo nhóm chủ đề.
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap" hidden={!isAdmin}>
           <Button
             variant="outline"
             onClick={() => {
@@ -380,10 +387,12 @@ export default function GrammarTab() {
           <h3 className="text-lg font-medium text-slate-700 dark:text-slate-300">
             Chưa có ngữ pháp nào
           </h3>
-          <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-sm mx-auto">
-            Hãy tạo nhóm ngữ pháp và thêm các mẫu câu để bắt đầu học.
-          </p>
-          <div className="flex gap-3 justify-center">
+          {isAdmin && (
+            <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-sm mx-auto">
+              Hãy tạo nhóm ngữ pháp và thêm các mẫu câu để bắt đầu học.
+            </p>
+          )}
+          <div className="flex gap-3 justify-center" hidden={!isAdmin}>
             <Button
               variant="outline"
               onClick={() => {
@@ -503,6 +512,7 @@ export default function GrammarTab() {
                       </div>
 
                       <div
+                        hidden={!isAdmin}
                         className="flex items-center gap-1"
                         onClick={(e) => e.stopPropagation()}
                       >

@@ -37,11 +37,13 @@ import {
 import GrammarTab from '@/components/GrammarTab';
 import { Pagination } from '@/components/ui/pagination';
 import TestConfigDialog from '@/components/TestConfigDialog';
+import { useIsAdmin } from '@/store/useAuthStore';
 
 type Tab = 'vocabulary' | 'grammar' | 'kanji';
 
 function HomeContent() {
   const router = useRouter();
+  const isAdmin = useIsAdmin();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab') as Tab | null;
 
@@ -155,12 +157,14 @@ function HomeContent() {
                 <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 Làm bài test
               </Button>
-              <Link href="/lessons/create">
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-lg hover:shadow-blue-600/25 transition-all cursor-pointer">
-                  <PlusCircle className="w-5 h-5" />
-                  Tạo bài học mới
-                </Button>
-              </Link>
+              {isAdmin && (
+                <Link href="/lessons/create">
+                  <Button className="bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-lg hover:shadow-blue-600/25 transition-all cursor-pointer">
+                    <PlusCircle className="w-5 h-5" />
+                    Tạo bài học mới
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
 
@@ -175,12 +179,16 @@ function HomeContent() {
               <h3 className="text-lg font-medium text-slate-700 dark:text-slate-300">
                 Chưa có bài học từ vựng nào
               </h3>
-              <p className="text-slate-500 dark:text-slate-400 mb-6">
-                Tạo bài học từ vựng đầu tiên để bắt đầu.
-              </p>
-              <Link href="/lessons/create">
-                <Button variant="outline">Tạo bài học</Button>
-              </Link>
+              {isAdmin && (
+                <p className="text-slate-500 dark:text-slate-400 mb-6">
+                  Tạo bài học từ vựng đầu tiên để bắt đầu.
+                </p>
+              )}
+              {isAdmin && (
+                <Link href="/lessons/create">
+                  <Button variant="outline">Tạo bài học</Button>
+                </Link>
+              )}
             </div>
           ) : (
             <>
@@ -202,6 +210,7 @@ function HomeContent() {
                           </CardDescription>
                         </div>
                         <div
+                          hidden={!isAdmin}
                           className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
                           onClick={(e) => e.stopPropagation()}
                         >
