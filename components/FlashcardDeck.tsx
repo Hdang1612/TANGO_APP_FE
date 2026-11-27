@@ -73,6 +73,8 @@ export function FlashcardDeck({
   const [done, setDone] = useState(false);
   const [order, setOrder] = useState<number[] | null>(null);
   const [dragX, setDragX] = useState(0);
+  // Chỉ bật hiệu ứng kéo về khi vuốt chưa đủ để chuyển thẻ
+  const [springBack, setSpringBack] = useState(false);
   const drag = useRef<{ x: number; y: number; active: boolean } | null>(null);
   const swiped = useRef(false);
 
@@ -143,11 +145,16 @@ export function FlashcardDeck({
   const handlePointerEnd = (e: React.PointerEvent) => {
     const start = drag.current;
     drag.current = null;
+    if (!start?.active) return;
+    const dx = e.type === 'pointercancel' ? 0 : e.clientX - start.x;
+    const toNext = dx <= -SWIPE_DISTANCE;
+    const toPrev = dx >= SWIPE_DISTANCE && index > 0;
+    // Chuyển thẻ thì đặt khung về giữa ngay, để không chồng lên hiệu ứng
+    // trượt vào của thẻ mới
+    setSpringBack(!toNext && !toPrev);
     setDragX(0);
-    if (!start?.active || e.type === 'pointercancel') return;
-    const dx = e.clientX - start.x;
-    if (dx <= -SWIPE_DISTANCE) next();
-    else if (dx >= SWIPE_DISTANCE) prev();
+    if (toNext) next();
+    else if (toPrev) prev();
   };
 
   return (
@@ -232,48 +239,54 @@ export function FlashcardDeck({
         </div>
       ) : (
         <>
-          <div
-            className="h-[min(460px,60dvh)] min-h-80 touch-pan-y select-none [perspective:1200px]"
-            style={{
-              translate: `${dragX}px 0`,
-              rotate: `${dragX / 40}deg`,
-              transition: dragX ? 'none' : 'translate 0.25s, rotate 0.25s',
-            }}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerEnd}
-            onPointerCancel={handlePointerEnd}
-          >
-            <div key={card.id} className={`card-in-${direction} h-full`}>
-              <div
-                className={cn(
-                  'relative h-full cursor-pointer rounded-3xl shadow-xl transition-transform duration-500 [transform-style:preserve-3d]',
-                  flipped && '[transform:rotateY(180deg)]',
-                )}
-                onClick={() => {
-                  // Thả tay sau khi vuốt không tính là bấm lật
-                  if (!swiped.current) setFlipped((value) => !value);
-                }}
-              >
-                <div className={cn(FACE, style.front)} inert={flipped}>
-                  <div className="m-auto flex w-full flex-col items-center gap-3 text-center">
-                    {card.front}
-                  </div>
-                  <p className="flex items-center justify-center gap-2 pt-3 text-sm text-muted-foreground">
-                    <RotateCw className="size-4" />
-                    Bấm để lật
-                  </p>
-                </div>
+          {/* Cắt phần thẻ lòi ra hai bên, nếu không Safari kéo giãn cả trang */}
+          <div className="-mx-4 overflow-x-clip px-4">
+            <div
+              className="h-[min(460px,60dvh)] min-h-80 touch-pan-y select-none [perspective:1200px]"
+              style={{
+                translate: `${dragX}px 0`,
+                rotate: `${dragX / 40}deg`,
+                transition:
+                  springBack && !dragX
+                    ? 'translate 0.25s, rotate 0.25s'
+                    : 'none',
+              }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
+            >
+              <div key={card.id} className={`card-in-${direction} h-full`}>
                 <div
                   className={cn(
-                    FACE,
-                    style.back,
-                    '[transform:rotateY(180deg)]',
+                    'relative h-full cursor-pointer rounded-3xl shadow-xl transition-transform duration-500 [transform-style:preserve-3d]',
+                    flipped && '[transform:rotateY(180deg)]',
                   )}
-                  inert={!flipped}
+                  onClick={() => {
+                    // Thả tay sau khi vuốt không tính là bấm lật
+                    if (!swiped.current) setFlipped((value) => !value);
+                  }}
                 >
-                  <div className="m-auto flex w-full flex-col items-center gap-4 text-center">
-                    {card.back}
+                  <div className={cn(FACE, style.front)} inert={flipped}>
+                    <div className="m-auto flex w-full flex-col items-center gap-3 text-center">
+                      {card.front}
+                    </div>
+                    <p className="flex items-center justify-center gap-2 pt-3 text-sm text-muted-foreground">
+                      <RotateCw className="size-4" />
+                      Bấm để lật
+                    </p>
+                  </div>
+                  <div
+                    className={cn(
+                      FACE,
+                      style.back,
+                      '[transform:rotateY(180deg)]',
+                    )}
+                    inert={!flipped}
+                  >
+                    <div className="m-auto flex w-full flex-col items-center gap-4 text-center">
+                      {card.back}
+                    </div>
                   </div>
                 </div>
               </div>
