@@ -18,10 +18,10 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from '@/components/ui/card';
-import { PlusCircle, Trash2, ArrowLeft, Save, Loader2 } from 'lucide-react';
-import Link from 'next/link';
+import { PlusCircle, Trash2 } from 'lucide-react';
+import { FormHeader, RowNumber, SaveBar } from '@/components/FormShell';
+import { useUnsavedWarning } from '@/lib/useUnsavedWarning';
 import { Lesson } from '@/types';
 import { BulkImportDialog } from '@/components/BulkImportDialog';
 import { ParsedVocabulary } from '@/lib/parseVocabulary';
@@ -131,7 +131,7 @@ export interface LessonFormValues {
 interface LessonFormProps {
   mode?: 'vocabulary' | 'kanji';
   initialData?: Lesson;
-  onSubmit: (data: LessonFormValues) => void;
+  onSubmit: (data: LessonFormValues) => void | Promise<void>;
   pageTitle: string;
   pageDescription: string;
   backHref?: string;
@@ -238,7 +238,7 @@ export function LessonForm({
     control,
     getValues,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<LessonFormValues>({
     resolver: zodResolver(
       isKanjiMode ? kanjiLessonSchema : vocabularyLessonSchema,
@@ -312,29 +312,31 @@ export function LessonForm({
     control,
   });
 
-  return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out">
-      <div className="flex items-center gap-4">
-        <Link href={defaultBackHref}>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-10 w-10 text-slate-500 hover:text-slate-900 cursor-pointer"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{pageTitle}</h1>
-          <p className="text-slate-500">{pageDescription}</p>
-        </div>
-      </div>
+  useUnsavedWarning(isDirty);
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+  const save = handleSubmit(async (data) => {
+    try {
+      await onSubmit(data);
+    } catch {
+      // store đã báo lỗi, giữ nguyên nội dung đang soạn
+    }
+  });
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <FormHeader
+        title={pageTitle}
+        description={pageDescription}
+        backHref={defaultBackHref}
+      />
+
+      <form onSubmit={save} className="space-y-6">
         {/* Lesson Details */}
         <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl">Thông tin bài học</CardTitle>
+            <CardTitle className="text-base md:text-xl">
+              Thông tin bài học
+            </CardTitle>
             <CardDescription>
               Nhập tiêu đề và mô tả ngắn gọn cho bài học.
             </CardDescription>
@@ -378,7 +380,9 @@ export function LessonForm({
         {!isKanjiMode && (
           <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
             <CardHeader>
-              <CardTitle className="text-xl">Danh sách từ vựng</CardTitle>
+              <CardTitle className="text-base md:text-xl">
+                Danh sách từ vựng
+              </CardTitle>
               <CardDescription>
                 Thêm các từ tiếng Nhật, nghĩa tiếng Việt và âm Hán Việt.
               </CardDescription>
@@ -396,8 +400,12 @@ export function LessonForm({
               {vocabFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-4 items-start bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-100 dark:border-slate-800"
+                  className="rise grid grid-cols-1 items-start gap-3 rounded-2xl border bg-muted/50 p-3 md:grid-cols-[auto_1fr_1fr_1fr_auto]"
                 >
+                  <RowNumber
+                    value={index + 1}
+                    className="bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                  />
                   <div className="space-y-2">
                     <Label
                       htmlFor={`vocabularies.${index}.japanese`}
@@ -484,38 +492,6 @@ export function LessonForm({
                 Thêm từ vựng mới
               </Button>
             </CardContent>
-            <CardFooter className="bg-slate-50 dark:bg-slate-900/20 border-t border-slate-100 dark:border-slate-800 p-6 flex justify-end gap-3">
-              <Link
-                href={isSubmitting ? '#' : defaultBackHref}
-                className={isSubmitting ? 'pointer-events-none' : ''}
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={isSubmitting}
-                  className="cursor-pointer"
-                >
-                  Hủy
-                </Button>
-              </Link>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-700 text-white gap-2 px-6 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Đang lưu...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    Lưu bài học
-                  </>
-                )}
-              </Button>
-            </CardFooter>
           </Card>
         )}
 
@@ -523,7 +499,9 @@ export function LessonForm({
         {isKanjiMode && (
           <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
             <CardHeader>
-              <CardTitle className="text-xl">Danh sách Hán tự</CardTitle>
+              <CardTitle className="text-base md:text-xl">
+                Danh sách Hán tự
+              </CardTitle>
               <CardDescription>
                 Thêm các chữ Hán, nghĩa Hán Việt, âm On, âm Kun và từ vựng ví
                 dụ.
@@ -539,11 +517,15 @@ export function LessonForm({
               {kanjiFields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="bg-slate-50 dark:bg-slate-900/50 p-4 sm:p-5 rounded-lg border border-slate-200/80 dark:border-slate-800 space-y-4"
+                  className="rise space-y-4 rounded-2xl border bg-muted/50 p-4 sm:p-5"
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-800">
-                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                      Chữ Hán #{index + 1}
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      <RowNumber
+                        value={index + 1}
+                        className="bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300"
+                      />
+                      Chữ Hán
                     </span>
                     <Button
                       type="button"
@@ -683,40 +665,19 @@ export function LessonForm({
                 Thêm chữ Hán mới
               </Button>
             </CardContent>
-            <CardFooter className="bg-slate-50 dark:bg-slate-900/20 border-t border-slate-100 dark:border-slate-800 p-6 flex justify-end gap-3">
-              <Link
-                href={isSubmitting ? '#' : defaultBackHref}
-                className={isSubmitting ? 'pointer-events-none' : ''}
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={isSubmitting}
-                  className="cursor-pointer"
-                >
-                  Hủy
-                </Button>
-              </Link>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-purple-600 hover:bg-purple-700 text-white gap-2 px-6 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Đang lưu...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    Lưu bài học Hán tự
-                  </>
-                )}
-              </Button>
-            </CardFooter>
           </Card>
         )}
+
+        <SaveBar
+          cancelHref={defaultBackHref}
+          saving={isSubmitting}
+          label="Lưu bài học"
+          className={
+            isKanjiMode
+              ? 'bg-purple-600 hover:bg-purple-700'
+              : 'bg-blue-600 hover:bg-blue-700'
+          }
+        />
       </form>
     </div>
   );

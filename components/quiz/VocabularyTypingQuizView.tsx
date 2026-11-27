@@ -38,7 +38,7 @@ export function VocabularyTypingQuizView({
         id: word.id,
         prompt: (
           <>
-            <p className="text-3xl font-bold md:text-4xl">{word.vietnamese}</p>
+            <p className="text-2xl font-bold md:text-4xl">{word.vietnamese}</p>
             {word.hanViet && (
               <p className="text-sm italic text-muted-foreground">
                 ({word.hanViet})

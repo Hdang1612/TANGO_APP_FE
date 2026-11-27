@@ -58,9 +58,17 @@ export function QuizResult({
   const passed = percent >= PASS_PERCENT;
 
   const stats = [
-    { label: 'Đúng', value: correct, tone: 'text-green-600 dark:text-green-400' },
+    {
+      label: 'Đúng',
+      value: correct,
+      tone: 'text-green-600 dark:text-green-400',
+    },
     { label: 'Sai', value: wrong, tone: 'text-red-600 dark:text-red-400' },
-    { label: 'Bỏ qua', value: skipped, tone: 'text-amber-600 dark:text-amber-400' },
+    {
+      label: 'Bỏ qua',
+      value: skipped,
+      tone: 'text-amber-600 dark:text-amber-400',
+    },
   ].filter((item) => item.value !== undefined);
 
   return (
@@ -72,15 +80,18 @@ export function QuizResult({
             合格
           </span>
         )}
-        <h2 className={cn('mt-8 text-2xl font-bold', style.text)}>
+        <h2 className={cn('mt-8 text-xl font-bold md:text-2xl', style.text)}>
           Hoàn thành!
         </h2>
         <p
-          className="mt-4 text-6xl font-black tabular-nums"
+          className="mt-4 text-5xl font-black md:text-6xl tabular-nums"
           aria-label={`${correct} trên ${total}`}
         >
           {shown}
-          <span className="text-3xl text-muted-foreground"> / {total}</span>
+          <span className="text-2xl text-muted-foreground md:text-3xl">
+            {' '}
+            / {total}
+          </span>
         </p>
         <p className="mt-1 font-semibold text-muted-foreground">
           Chính xác {percent}%

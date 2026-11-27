@@ -34,7 +34,7 @@ export function QuizHeader({
             </Button>
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-bold md:text-2xl">{title}</h1>
+            <h1 className="truncate text-lg font-bold md:text-2xl">{title}</h1>
             <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
           </div>
         </div>

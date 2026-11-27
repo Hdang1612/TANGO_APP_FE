@@ -167,7 +167,7 @@ export function FlashcardDeck({
             </Button>
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-bold md:text-2xl">{title}</h1>
+            <h1 className="truncate text-lg font-bold md:text-2xl">{title}</h1>
             <p className="text-sm text-muted-foreground">{subtitle}</p>
           </div>
         </div>
@@ -213,7 +213,7 @@ export function FlashcardDeck({
           >
             完
           </span>
-          <h2 className="mt-6 text-2xl font-bold">Hoàn thành!</h2>
+          <h2 className="mt-6 text-xl font-bold md:text-2xl">Hoàn thành!</h2>
           <p className="mt-1 text-muted-foreground">
             Bạn đã xem hết {cards.length} thẻ.
           </p>

@@ -4,30 +4,22 @@ import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useGrammarStore } from '@/store/useGrammarStore';
 import { GrammarForm, GrammarFormValues } from '@/components/GrammarForm';
-import { Grammar } from '@/types';
-import { Loader2 } from 'lucide-react';
+import { StudyLoading, StudyMessage } from '@/components/StudyStates';
 
 export default function EditGrammarPage() {
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
 
-  const { grammars, fetchGrammarGroups, updateGrammar, isLoading } =
-    useGrammarStore();
-  const [grammar, setGrammar] = useState<Grammar | null>(null);
+  const { grammars, fetchGrammarGroups, updateGrammar } = useGrammarStore();
+  const grammar = grammars.find((item) => item.id === id);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    fetchGrammarGroups();
+    Promise.resolve(fetchGrammarGroups())
+      .catch(() => {}) // store đã báo lỗi
+      .finally(() => setLoaded(true));
   }, [fetchGrammarGroups]);
-
-  useEffect(() => {
-    if (id && grammars.length > 0) {
-      const found = grammars.find((g) => g.id === id);
-      if (found) {
-        setGrammar(found);
-      }
-    }
-  }, [id, grammars]);
 
   const handleSubmit = async (data: GrammarFormValues) => {
     if (!id) return;
@@ -42,11 +34,13 @@ export default function EditGrammarPage() {
   };
 
   if (!grammar) {
+    if (!loaded) return <StudyLoading />;
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-        <Loader2 className="w-10 h-10 animate-spin mb-4 text-green-500" />
-        <p>Đang tải thông tin ngữ pháp...</p>
-      </div>
+      <StudyMessage
+        title="Không tìm thấy ngữ pháp"
+        href="/?tab=grammar"
+        action="Quay lại danh sách"
+      />
     );
   }
 

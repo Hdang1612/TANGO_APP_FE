@@ -79,7 +79,7 @@ export default function StudyFlashcardsPage() {
         id: word.id,
         front: <Front word={word} />,
         back: (
-          <p className="text-3xl font-bold text-blue-900 md:text-5xl dark:text-blue-100">
+          <p className="text-2xl font-bold text-blue-900 md:text-5xl dark:text-blue-100">
             {word.vietnamese}
           </p>
         ),

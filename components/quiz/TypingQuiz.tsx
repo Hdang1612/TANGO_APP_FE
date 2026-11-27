@@ -280,7 +280,7 @@ function Round({
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto -mb-2 max-w-2xl space-y-4 overflow-x-clip pb-2">
       <QuizHeader
         title={title}
         subtitle={subtitle}

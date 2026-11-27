@@ -59,7 +59,7 @@ function KanjiTestContent() {
   if (error || kanjis.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 max-w-md mx-auto">
-        <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
+        <h2 className="text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-100">
           {error || 'Chưa có đủ chữ Hán để tạo bài kiểm tra'}
         </h2>
         <p className="text-slate-500 text-sm">

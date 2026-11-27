@@ -27,7 +27,7 @@ export function StudyMessage({
 }) {
   return (
     <div className="flex flex-col items-center justify-center space-y-4 py-20 text-center">
-      <h2 className="text-2xl font-bold">{title}</h2>
+      <h2 className="px-4 text-xl font-bold md:text-2xl">{title}</h2>
       {href && (
         <Link href={href}>
           <Button variant="outline">{action}</Button>
