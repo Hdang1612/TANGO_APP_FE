@@ -62,7 +62,7 @@ function Note({
 function Back({ kanji }: { kanji: Kanji }) {
   return (
     <>
-      <p className="text-3xl font-bold text-purple-900 md:text-4xl dark:text-purple-100">
+      <p className="text-2xl font-bold text-purple-900 md:text-4xl dark:text-purple-100">
         {kanji.meaning}
       </p>
       <div className="flex flex-wrap justify-center gap-3">

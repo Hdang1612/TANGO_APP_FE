@@ -27,7 +27,7 @@ function buildQuestions(words: Vocabulary[]): ChoiceQuestion[] {
           <p
             className={cn(
               'font-bold',
-              fromJapanese ? 'text-4xl md:text-5xl' : 'text-3xl md:text-4xl',
+              fromJapanese ? 'text-4xl md:text-5xl' : 'text-2xl md:text-4xl',
             )}
           >
             {fromJapanese ? word.japanese : word.vietnamese}

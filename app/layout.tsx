@@ -50,11 +50,11 @@ export default function RootLayout({
               >
                 <span
                   aria-hidden
-                  className="flex size-9 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground transition-transform duration-300 group-hover:-rotate-8"
+                  className="flex size-8 md:size-9 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground transition-transform duration-300 group-hover:-rotate-8"
                 >
                   語
                 </span>
-                <span className="text-xl font-black uppercase tracking-widest">
+                <span className="text-lg md:text-xl font-black uppercase tracking-widest">
                   Tango
                 </span>
               </Link>
