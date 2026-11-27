@@ -24,19 +24,73 @@ function getUnavailableReason(): string | null {
   return voices.length > 0 && !findJapaneseVoice(voices) ? NO_VOICE : null;
 }
 
-function speak(text: string) {
+const CANCEL_DELAY_MS = 100;
+const START_TIMEOUT_MS = 5000;
+const HINT =
+  'Kiểm tra âm lượng, công tắc im lặng và giọng đọc tiếng Nhật của máy';
+
+// Giữ tham chiếu, nếu không trình duyệt có thể dọn câu đang đọc giữa chừng
+let current: SpeechSynthesisUtterance | null = null;
+let delayTimer: number | undefined;
+let startTimer: number | undefined;
+
+function reportFailure(code: string) {
+  toast.error('Không phát âm được trên máy này', {
+    id: 'speak-error',
+    description: `${HINT} (mã lỗi: ${code})`,
+  });
+}
+
+function startSpeaking(text: string, useVoice: boolean) {
   const synth = window.speechSynthesis;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'ja-JP';
-  const voice = findJapaneseVoice(synth.getVoices());
+  const voice = useVoice ? findJapaneseVoice(synth.getVoices()) : undefined;
   if (voice) utterance.voice = voice;
   utterance.rate = 0.9;
-  utterance.onerror = (event) => {
-    if (event.error === 'canceled' || event.error === 'interrupted') return;
-    toast.error('Không phát âm được trên máy này');
+
+  // Bỏ qua sự kiện của câu cũ đã bị thay bằng câu mới
+  const settle = () => {
+    if (current !== utterance) return false;
+    window.clearTimeout(startTimer);
+    return true;
   };
-  synth.cancel();
+  utterance.onstart = settle;
+  utterance.onend = settle;
+  utterance.onerror = (event) => {
+    if (!settle()) return;
+    if (event.error === 'canceled' || event.error === 'interrupted') return;
+    // Giọng có trong danh sách nhưng không dùng được: để máy tự chọn
+    if (voice) startSpeaking(text, false);
+    else reportFailure(event.error);
+  };
+
+  current = utterance;
+  window.clearTimeout(startTimer);
+  startTimer = window.setTimeout(
+    () => reportFailure('timeout'),
+    START_TIMEOUT_MS,
+  );
+  // Safari có thể kẹt ở trạng thái tạm dừng sau khi chuyển tab
+  synth.resume();
   synth.speak(utterance);
+}
+
+function speak(text: string) {
+  const synth = window.speechSynthesis;
+  window.clearTimeout(delayTimer);
+  window.clearTimeout(startTimer);
+  current = null;
+
+  // Bình thường đọc ngay trong lúc bấm, iOS yêu cầu như vậy
+  if (!synth.speaking && !synth.pending) return startSpeaking(text, true);
+
+  // WebKit có thể nuốt mất speak() gọi ngay sau cancel()
+  synth.cancel();
+  delayTimer = window.setTimeout(
+    () => startSpeaking(text, true),
+    CANCEL_DELAY_MS,
+  );
 }
 
 export function SpeakButton({
