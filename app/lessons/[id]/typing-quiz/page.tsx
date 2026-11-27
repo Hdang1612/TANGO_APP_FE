@@ -20,17 +20,16 @@ import Link from 'next/link';
 import { JapaneseInput } from '@/components/JapaneseInput';
 import { normalizeJapanese } from '@/lib/kana';
 import { useIsAdmin } from '@/store/useAuthStore';
+import {
+  countStatus,
+  HistoryRecord,
+  nextUnanswered,
+  QuestionStatus,
+  recordResult,
+} from '@/lib/quizHistory';
 
 interface Question {
   word: { id: string; japanese: string; vietnamese: string; hanViet?: string };
-}
-
-type QuestionStatus = 'pending' | 'correct' | 'wrong' | 'skipped';
-
-interface HistoryRecord {
-  index: number;
-  status: QuestionStatus;
-  userAnswer: string;
 }
 
 type FeedbackState = 'idle' | 'correct' | 'wrong' | 'skipped';
@@ -63,7 +62,6 @@ export default function TypingQuizPage() {
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [score, setScore] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [feedback, setFeedback] = useState<FeedbackState>('idle');
   const [isFinished, setIsFinished] = useState(false);
@@ -71,14 +69,13 @@ export default function TypingQuizPage() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [cardClass, setCardClass] = useState('tq-card-enter');
   const [history, setHistory] = useState<HistoryRecord[]>([]);
-  const [alreadyWrong, setAlreadyWrong] = useState(false);
+  const score = countStatus(history, 'correct');
   const TOTAL_COUNTDOWN_MS = 3500;
   const [isCountdownPaused, setIsCountdownPaused] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const navScrollRef = useRef<HTMLDivElement>(null);
   const nextTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const pendingAnswerRef = useRef<string>('');
   const remainingTimeRef = useRef<number>(TOTAL_COUNTDOWN_MS);
   const timerStartedAtRef = useRef<number | null>(null);
   const hoverCountRef = useRef<number>(0);
@@ -139,7 +136,6 @@ export default function TypingQuizPage() {
         setInputValue('');
         setFeedback('idle');
         setShowAnswer(false);
-        setAlreadyWrong(false);
         setCardClass('tq-card-enter');
         setTimeout(() => {
           setIsAnimating(false);
@@ -150,58 +146,41 @@ export default function TypingQuizPage() {
     [isAnimating, currentIndex, clearPendingTimer],
   );
 
-  const goToNext = useCallback(
-    (status: QuestionStatus, answer: string) => {
-      clearPendingTimer();
-      hoverCountRef.current = 0;
-      setIsCountdownPaused(false);
-      timerStartedAtRef.current = null;
-      setHistory((prev) => {
-        const existing = prev.findIndex((r) => r.index === currentIndex);
-        const record: HistoryRecord = {
-          index: currentIndex,
-          status,
-          userAnswer: answer,
-        };
-        if (existing >= 0) {
-          const next = [...prev];
-          next[existing] = record;
-          return next;
-        }
-        return [...prev, record];
-      });
+  const goToNext = useCallback(() => {
+    clearPendingTimer();
+    hoverCountRef.current = 0;
+    setIsCountdownPaused(false);
+    timerStartedAtRef.current = null;
+    const next = nextUnanswered(history, currentIndex, questions.length);
 
-      setIsAnimating(true);
-      setCardClass('tq-card-exit');
+    setIsAnimating(true);
+    setCardClass('tq-card-exit');
 
-      setTimeout(() => {
-        setInputValue('');
-        setFeedback('idle');
-        setShowAnswer(false);
-        setAlreadyWrong(false);
+    setTimeout(() => {
+      setInputValue('');
+      setFeedback('idle');
+      setShowAnswer(false);
 
-        if (currentIndex < questions.length - 1) {
-          setCurrentIndex((prev) => prev + 1);
-          setCardClass('tq-card-enter');
-          setTimeout(() => {
-            setIsAnimating(false);
-            inputRef.current?.focus();
-          }, 350);
-        } else {
-          setIsFinished(true);
+      if (next !== null) {
+        setCurrentIndex(next);
+        setCardClass('tq-card-enter');
+        setTimeout(() => {
           setIsAnimating(false);
-        }
-      }, 380);
-    },
-    [currentIndex, questions.length, clearPendingTimer],
-  );
+          inputRef.current?.focus();
+        }, 350);
+      } else {
+        setIsFinished(true);
+        setIsAnimating(false);
+      }
+    }, 380);
+  }, [history, currentIndex, questions.length, clearPendingTimer]);
 
   const advanceNow = useCallback(() => {
     clearPendingTimer();
     hoverCountRef.current = 0;
     setIsCountdownPaused(false);
     timerStartedAtRef.current = null;
-    goToNext('correct', pendingAnswerRef.current);
+    goToNext();
   }, [clearPendingTimer, goToNext]);
 
   const pauseCountdown = useCallback(() => {
@@ -231,6 +210,15 @@ export default function TypingQuizPage() {
     }, remainingTimeRef.current);
   }, [feedback, clearPendingTimer, advanceNow]);
 
+  const saveResult = useCallback(
+    (status: QuestionStatus, userAnswer: string) => {
+      setHistory((prev) =>
+        recordResult(prev, { index: currentIndex, status, userAnswer }),
+      );
+    },
+    [currentIndex],
+  );
+
   const handleSubmit = useCallback(() => {
     if (feedback === 'correct' || feedback === 'skipped' || isAnimating) return;
     if (!inputValue.trim()) return;
@@ -243,8 +231,7 @@ export default function TypingQuizPage() {
 
     if (isCorrect) {
       setFeedback('correct');
-      pendingAnswerRef.current = inputValue.trim();
-      if (!alreadyWrong) setScore((prev) => prev + 1);
+      saveResult('correct', inputValue.trim());
 
       clearPendingTimer();
       hoverCountRef.current = 0;
@@ -256,7 +243,7 @@ export default function TypingQuizPage() {
       }, TOTAL_COUNTDOWN_MS);
     } else {
       setFeedback('wrong');
-      setAlreadyWrong(true);
+      saveResult('wrong', inputValue.trim());
     }
   }, [
     feedback,
@@ -264,7 +251,7 @@ export default function TypingQuizPage() {
     inputValue,
     questions,
     currentIndex,
-    alreadyWrong,
+    saveResult,
     clearPendingTimer,
     advanceNow,
   ]);
@@ -304,15 +291,24 @@ export default function TypingQuizPage() {
   }, [clearPendingTimer]);
 
   const handleSkip = useCallback(() => {
-    if (isAnimating || feedback === 'correct') return;
+    if (isAnimating || feedback === 'correct' || feedback === 'skipped') return;
     clearPendingTimer();
     hoverCountRef.current = 0;
     setIsCountdownPaused(false);
     timerStartedAtRef.current = null;
     setFeedback('skipped');
     setShowAnswer(true);
-    setTimeout(() => goToNext('skipped', inputValue.trim()), 1800);
-  }, [isAnimating, feedback, inputValue, goToNext, clearPendingTimer]);
+    saveResult('skipped', inputValue.trim());
+    // Giữ trong ref để bấm sang câu khác thì hủy được
+    nextTimerRef.current = setTimeout(goToNext, 1800);
+  }, [
+    isAnimating,
+    feedback,
+    inputValue,
+    saveResult,
+    goToNext,
+    clearPendingTimer,
+  ]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (feedback === 'correct') {
@@ -333,7 +329,6 @@ export default function TypingQuizPage() {
     setIsCountdownPaused(false);
     timerStartedAtRef.current = null;
     setCurrentIndex(0);
-    setScore(0);
     setInputValue('');
     setFeedback('idle');
     setIsFinished(false);
@@ -341,7 +336,6 @@ export default function TypingQuizPage() {
     setIsAnimating(false);
     setCardClass('tq-card-enter');
     setHistory([]);
-    setAlreadyWrong(false);
     setQuestions((prev) => [...prev].sort(() => 0.5 - Math.random()));
   };
 

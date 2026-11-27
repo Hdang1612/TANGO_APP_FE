@@ -16,17 +16,16 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Kanji } from '@/types';
+import {
+  countStatus,
+  HistoryRecord,
+  nextUnanswered,
+  QuestionStatus,
+  recordResult,
+} from '@/lib/quizHistory';
 
 interface Question {
   kanji: Kanji;
-}
-
-type QuestionStatus = 'pending' | 'correct' | 'wrong' | 'skipped';
-
-interface HistoryRecord {
-  index: number;
-  status: QuestionStatus;
-  userAnswer: string;
 }
 
 type FeedbackState = 'idle' | 'correct' | 'wrong' | 'skipped';
@@ -59,21 +58,19 @@ export function KanjiTypingQuizView({
 }: KanjiTypingQuizViewProps) {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [score, setScore] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [feedback, setFeedback] = useState<FeedbackState>('idle');
   const [isFinished, setIsFinished] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [history, setHistory] = useState<HistoryRecord[]>([]);
-  const [alreadyWrong, setAlreadyWrong] = useState(false);
+  const score = countStatus(history, 'correct');
   const TOTAL_COUNTDOWN_MS = 2500;
   const [isCountdownPaused, setIsCountdownPaused] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const navScrollRef = useRef<HTMLDivElement>(null);
   const nextTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const pendingAnswerRef = useRef<string>('');
   const remainingTimeRef = useRef<number>(TOTAL_COUNTDOWN_MS);
   const timerStartedAtRef = useRef<number | null>(null);
   const hoverCountRef = useRef<number>(0);
@@ -90,13 +87,11 @@ export function KanjiTypingQuizView({
       const shuffled = [...kanjis].sort(() => 0.5 - Math.random());
       setQuestions(shuffled.map((kanji) => ({ kanji })));
       setCurrentIndex(0);
-      setScore(0);
       setInputValue('');
       setFeedback('idle');
       setIsFinished(false);
       setShowAnswer(false);
       setHistory([]);
-      setAlreadyWrong(false);
     }
   }, [kanjis]);
 
@@ -142,7 +137,6 @@ export function KanjiTypingQuizView({
         setInputValue('');
         setFeedback('idle');
         setShowAnswer(false);
-        setAlreadyWrong(false);
         setTimeout(() => {
           setIsAnimating(false);
           inputRef.current?.focus();
@@ -152,56 +146,39 @@ export function KanjiTypingQuizView({
     [isAnimating, currentIndex, clearPendingTimer],
   );
 
-  const goToNext = useCallback(
-    (finalStatus: QuestionStatus, finalAnswer: string) => {
-      clearPendingTimer();
-      hoverCountRef.current = 0;
-      setIsCountdownPaused(false);
-      timerStartedAtRef.current = null;
+  const goToNext = useCallback(() => {
+    clearPendingTimer();
+    hoverCountRef.current = 0;
+    setIsCountdownPaused(false);
+    timerStartedAtRef.current = null;
 
-      setHistory((prev) => {
-        const existing = prev.findIndex((h) => h.index === currentIndex);
-        const record: HistoryRecord = {
-          index: currentIndex,
-          status: finalStatus,
-          userAnswer: finalAnswer,
-        };
-        if (existing >= 0) {
-          const updated = [...prev];
-          updated[existing] = record;
-          return updated;
-        }
-        return [...prev, record];
-      });
+    const next = nextUnanswered(history, currentIndex, questions.length);
 
-      setIsAnimating(true);
-      setTimeout(() => {
-        setInputValue('');
-        setFeedback('idle');
-        setShowAnswer(false);
-        setAlreadyWrong(false);
+    setIsAnimating(true);
+    setTimeout(() => {
+      setInputValue('');
+      setFeedback('idle');
+      setShowAnswer(false);
 
-        if (currentIndex < questions.length - 1) {
-          setCurrentIndex((prev) => prev + 1);
-          setTimeout(() => {
-            setIsAnimating(false);
-            inputRef.current?.focus();
-          }, 100);
-        } else {
-          setIsFinished(true);
+      if (next !== null) {
+        setCurrentIndex(next);
+        setTimeout(() => {
           setIsAnimating(false);
-        }
-      }, 150);
-    },
-    [currentIndex, questions.length, clearPendingTimer],
-  );
+          inputRef.current?.focus();
+        }, 100);
+      } else {
+        setIsFinished(true);
+        setIsAnimating(false);
+      }
+    }, 150);
+  }, [history, currentIndex, questions.length, clearPendingTimer]);
 
   const advanceNow = useCallback(() => {
     clearPendingTimer();
     hoverCountRef.current = 0;
     setIsCountdownPaused(false);
     timerStartedAtRef.current = null;
-    goToNext('correct', pendingAnswerRef.current);
+    goToNext();
   }, [clearPendingTimer, goToNext]);
 
   const pauseCountdown = useCallback(() => {
@@ -231,6 +208,15 @@ export function KanjiTypingQuizView({
     }, remainingTimeRef.current);
   }, [feedback, clearPendingTimer, advanceNow]);
 
+  const saveResult = useCallback(
+    (status: QuestionStatus, userAnswer: string) => {
+      setHistory((prev) =>
+        recordResult(prev, { index: currentIndex, status, userAnswer }),
+      );
+    },
+    [currentIndex],
+  );
+
   const handleSubmit = useCallback(() => {
     if (feedback === 'correct' || feedback === 'skipped' || isAnimating) return;
     if (!inputValue.trim()) return;
@@ -255,8 +241,7 @@ export function KanjiTypingQuizView({
 
     if (isCorrect) {
       setFeedback('correct');
-      pendingAnswerRef.current = inputValue.trim();
-      if (!alreadyWrong) setScore((prev) => prev + 1);
+      saveResult('correct', inputValue.trim());
 
       clearPendingTimer();
       hoverCountRef.current = 0;
@@ -268,7 +253,7 @@ export function KanjiTypingQuizView({
       }, TOTAL_COUNTDOWN_MS);
     } else {
       setFeedback('wrong');
-      setAlreadyWrong(true);
+      saveResult('wrong', inputValue.trim());
     }
   }, [
     feedback,
@@ -276,7 +261,7 @@ export function KanjiTypingQuizView({
     inputValue,
     questions,
     currentIndex,
-    alreadyWrong,
+    saveResult,
     clearPendingTimer,
     advanceNow,
   ]);
@@ -285,8 +270,9 @@ export function KanjiTypingQuizView({
     if (isAnimating) return;
     clearPendingTimer();
     setFeedback('skipped');
-    goToNext('skipped', inputValue.trim());
-  }, [isAnimating, clearPendingTimer, goToNext, inputValue]);
+    saveResult('skipped', inputValue.trim());
+    goToNext();
+  }, [isAnimating, clearPendingTimer, saveResult, goToNext, inputValue]);
 
   const handleRestart = () => {
     clearPendingTimer();
@@ -294,13 +280,11 @@ export function KanjiTypingQuizView({
       onRetake();
     } else {
       setCurrentIndex(0);
-      setScore(0);
       setInputValue('');
       setFeedback('idle');
       setIsFinished(false);
       setShowAnswer(false);
       setHistory([]);
-      setAlreadyWrong(false);
       setQuestions((prev) => [...prev].sort(() => 0.5 - Math.random()));
     }
   };
