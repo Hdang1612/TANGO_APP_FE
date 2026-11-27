@@ -1,65 +1,28 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { useStore } from '@/store/useStore';
-import { Button } from '@/components/ui/button';
+import { useParams } from 'next/navigation';
 import { KanjiQuizView } from '@/components/quiz/KanjiQuizView';
-import { Loader2 } from 'lucide-react';
+import { StudyLoading, StudyMessage } from '@/components/StudyStates';
+import { useLesson } from '@/lib/useLesson';
 
 export default function KanjiQuizPage() {
-  const params = useParams();
-  const router = useRouter();
-  const id = params?.id as string;
+  const id = useParams().id as string;
+  const { lesson, loading } = useLesson(id);
 
-  const { lessons, fetchLessons, fetchLessonById, isLoading } = useStore();
-  const lesson = lessons.find((l) => l.id === id);
-  const kanjis = useMemo(() => lesson?.kanjis || [], [lesson?.kanjis]);
-  const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false);
-
-  useEffect(() => {
-    if (!lesson) {
-      if (lessons.length === 0) {
-        fetchLessons().finally(() => setHasAttemptedFetch(true));
-      } else {
-        fetchLessonById(id).finally(() => setHasAttemptedFetch(true));
-      }
-    } else {
-      setHasAttemptedFetch(true);
-    }
-  }, [id, lesson, lessons.length, fetchLessons, fetchLessonById]);
-
-  if (!hasAttemptedFetch || isLoading || (!lesson && lessons.length === 0)) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
-        <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
-        <p className="text-sm text-slate-500 font-medium">
-          Đang tải bài học Hán tự...
-        </p>
-      </div>
-    );
-  }
-
+  if (loading) return <StudyLoading />;
   if (!lesson) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-          Không tìm thấy bài học
-        </h2>
-        <Button
-          onClick={() => router.push('/kanji-lessons')}
-          variant="outline"
-          className="cursor-pointer"
-        >
-          Về danh sách Hán tự
-        </Button>
-      </div>
+      <StudyMessage
+        title="Không tìm thấy bài học"
+        href="/kanji-lessons"
+        action="Về danh sách Hán tự"
+      />
     );
   }
 
   return (
     <KanjiQuizView
-      kanjis={kanjis}
+      kanjis={lesson.kanjis || []}
       title={lesson.title}
       subtitle="Trắc nghiệm Hán tự"
       backHref={`/kanji-lessons/${id}`}
