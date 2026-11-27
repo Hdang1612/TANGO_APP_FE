@@ -17,6 +17,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import Link from 'next/link';
+import { JapaneseInput } from '@/components/JapaneseInput';
+import { normalizeJapanese } from '@/lib/kana';
 
 interface Question {
   word: { id: string; japanese: string; vietnamese: string; hanViet?: string };
@@ -232,8 +234,8 @@ export default function TypingQuizPage() {
     if (!inputValue.trim()) return;
 
     const currentQ = questions[currentIndex];
-    const userInput = inputValue.trim().toLowerCase();
-    const japaneseField = currentQ.word.japanese.toLowerCase();
+    const userInput = normalizeJapanese(inputValue);
+    const japaneseField = normalizeJapanese(currentQ.word.japanese);
     const isCorrect =
       japaneseField.includes(userInput) || userInput.includes(japaneseField);
 
@@ -318,8 +320,8 @@ export default function TypingQuizPage() {
     if (e.key === 'Enter') handleSubmit();
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputValue(e.target.value);
+  const handleInputChange = (value: string) => {
+    setInputValue(value);
     if (feedback === 'wrong') setFeedback('idle');
   };
 
@@ -836,11 +838,10 @@ export default function TypingQuizPage() {
                 ) : null}
 
                 <div className="flex gap-2">
-                  <input
-                    ref={inputRef}
-                    type="text"
+                  <JapaneseInput
+                    inputRef={inputRef}
                     value={inputValue}
-                    onChange={handleInputChange}
+                    onValueChange={handleInputChange}
                     onKeyDown={handleKeyDown}
                     disabled={
                       feedback === 'correct' ||

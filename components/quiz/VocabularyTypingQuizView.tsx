@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Vocabulary } from '@/types';
+import { JapaneseInput } from '@/components/JapaneseInput';
+import { normalizeJapanese } from '@/lib/kana';
 
 interface Question {
   word: Vocabulary;
@@ -225,8 +227,8 @@ export function VocabularyTypingQuizView({
     if (!inputValue.trim()) return;
 
     const currentQ = questions[currentIndex];
-    const userInput = inputValue.trim().toLowerCase();
-    const japaneseField = currentQ.word.japanese.toLowerCase();
+    const userInput = normalizeJapanese(inputValue);
+    const japaneseField = normalizeJapanese(currentQ.word.japanese);
     const isCorrect =
       japaneseField.includes(userInput) || userInput.includes(japaneseField);
 
@@ -427,11 +429,10 @@ export function VocabularyTypingQuizView({
         {/* Input & Feedback Section */}
         <div className="p-6 md:p-8 space-y-6">
           <div className="flex gap-2">
-            <input
-              ref={inputRef}
-              type="text"
+            <JapaneseInput
+              inputRef={inputRef}
               value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
+              onValueChange={setInputValue}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   if (feedback === 'correct') {
