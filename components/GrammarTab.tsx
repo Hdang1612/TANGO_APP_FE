@@ -366,7 +366,7 @@ export default function GrammarTab() {
           </p>
         </div>
         <div
-          className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto [&_button]:w-full"
+          className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto max-sm:[&_button]:w-full"
           hidden={!isAdmin}
         >
           <Button
