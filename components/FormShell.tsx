@@ -41,13 +41,22 @@ export function SaveBar({
   label: string;
   className: string;
 }) {
+  // Điện thoại: dính sát đáy, rộng hết màn hình. Máy tính: thanh nổi bên phải
   return (
-    <div className="sticky bottom-3 z-30 flex justify-end gap-3 rounded-2xl border bg-card/90 p-3 shadow-lg backdrop-blur">
+    <div className="sticky bottom-0 z-30 -mx-4 -mb-4 flex gap-3 rounded-t-2xl border-t bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_rgb(0_0_0/0.08)] md:bottom-3 md:mx-0 md:mb-0 md:justify-end md:rounded-2xl md:border md:bg-card/90 md:pb-3 md:shadow-lg md:backdrop-blur">
       <Link
         href={cancelHref}
-        className={cn(saving && 'pointer-events-none opacity-50')}
+        className={cn(
+          'flex-1 md:flex-none',
+          saving && 'pointer-events-none opacity-50',
+        )}
       >
-        <Button type="button" variant="ghost" size="lg">
+        <Button
+          type="button"
+          variant="ghost"
+          size="lg"
+          className="h-11 w-full max-md:border-border md:h-9 md:w-auto"
+        >
           Hủy
         </Button>
       </Link>
@@ -55,7 +64,10 @@ export function SaveBar({
         type="submit"
         size="lg"
         disabled={saving}
-        className={cn('min-w-36 gap-2 text-white', className)}
+        className={cn(
+          'h-11 min-w-36 flex-2 gap-2 text-white md:h-9 md:flex-none',
+          className,
+        )}
       >
         {saving ? (
           <Loader2 className="size-4 animate-spin" />
