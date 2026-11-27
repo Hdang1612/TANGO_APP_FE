@@ -5,14 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { PlusCircle, Sparkles } from 'lucide-react';
 import GrammarTab from '@/components/GrammarTab';
 import { Pagination } from '@/components/ui/pagination';
@@ -66,20 +59,22 @@ function HomeContent() {
   );
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out">
+    <div className="space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out">
       <SectionTabs active={activeTab} />
 
       {/* Vocabulary Tab Content */}
       {activeTab === 'vocabulary' && (
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">Từ vựng</h1>
-              <p className="text-muted-foreground mt-1 text-slate-500">
+              <h1 className="text-xl font-bold tracking-tight md:text-3xl">
+                Từ vựng
+              </h1>
+              <p className="text-muted-foreground mt-1 text-sm md:text-base">
                 Chọn một bài và bắt đầu học.
               </p>
             </div>
-            <div className="flex gap-2.5 flex-wrap">
+            <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto [&_button]:w-full">
               <Button
                 onClick={() => setTestDialogOpen(true)}
                 variant="outline"
@@ -161,32 +156,14 @@ function HomeContent() {
       {/* Grammar Tab Content */}
       {activeTab === 'grammar' && <GrammarTab />}
 
-      <Dialog
+      <ConfirmDialog
         open={!!lessonToDelete}
-        onOpenChange={(open) => !open && setLessonToDelete(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Bạn có chắc chắn muốn xóa?</DialogTitle>
-            <DialogDescription>
-              Hành động này không thể hoàn tác. Bài học và toàn bộ từ vựng sẽ bị
-              xóa vĩnh viễn.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="mt-4 gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => setLessonToDelete(null)}>
-              Hủy
-            </Button>
-            <Button
-              variant="destructive"
-              className="bg-red-600 hover:bg-red-700 text-white"
-              onClick={confirmDelete}
-            >
-              Xóa bài học
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        title="Xóa bài học này?"
+        description="Bài học và toàn bộ từ vựng trong đó sẽ bị xóa vĩnh viễn, không thể hoàn tác."
+        confirmLabel="Xóa bài học"
+        onConfirm={confirmDelete}
+        onClose={() => setLessonToDelete(null)}
+      />
 
       <TestConfigDialog
         open={testDialogOpen}

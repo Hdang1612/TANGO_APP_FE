@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { Grammar } from '@/types';
+import { FormHeader, SaveBar } from '@/components/FormShell';
+import { useUnsavedWarning } from '@/lib/useUnsavedWarning';
 import { useGrammarStore } from '@/store/useGrammarStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +14,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from '@/components/ui/card';
 import {
   Dialog,
@@ -24,8 +24,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
-  ArrowLeft,
-  Save,
   PlusCircle,
   Trash2,
   FolderPlus,
@@ -101,25 +99,41 @@ export function GrammarForm({
     });
   };
 
+  // So với lúc mở trang để biết có gì chưa lưu
+  const snapshot = JSON.stringify([name, usage, structure, groupId, examples]);
+  const [initialSnapshot] = useState(snapshot);
+  const [saving, setSaving] = useState(false);
+  const [creatingGroup, setCreatingGroup] = useState(false);
+  useUnsavedWarning(snapshot !== initialSnapshot);
+
   // Quick group creation (GlobalLoadingOverlay handles loading state automatically)
   const handleCreateGroup = async () => {
     if (!newGroupName.trim()) {
       toast.error('Vui lòng nhập tên nhóm');
       return;
     }
-    const created = await createGrammarGroup({
-      name: newGroupName.trim(),
-      description: newGroupDesc.trim() || undefined,
-    });
-    setGroupId(created.id);
-    setNewGroupName('');
-    setNewGroupDesc('');
-    setGroupModalOpen(false);
+    if (creatingGroup) return;
+    setCreatingGroup(true);
+    try {
+      const created = await createGrammarGroup({
+        name: newGroupName.trim(),
+        description: newGroupDesc.trim() || undefined,
+      });
+      setGroupId(created.id);
+      setNewGroupName('');
+      setNewGroupDesc('');
+      setGroupModalOpen(false);
+    } catch {
+      // store đã báo lỗi
+    } finally {
+      setCreatingGroup(false);
+    }
   };
 
   // Submit form
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return; // tránh tạo hai mục trùng
 
     if (!name.trim()) {
       toast.error('Vui lòng nhập tên ngữ pháp');
@@ -130,35 +144,31 @@ export function GrammarForm({
       return;
     }
 
-    onSubmit({
-      name: name.trim(),
-      usage: usage.trim(),
-      structure: structure.trim() || undefined,
-      groupId: groupId || undefined,
-      examples: examples.filter(
-        (ex) => ex.japanese.trim() || ex.vietnamese.trim(),
-      ),
-    });
+    setSaving(true);
+    try {
+      await onSubmit({
+        name: name.trim(),
+        usage: usage.trim(),
+        structure: structure.trim() || undefined,
+        groupId: groupId || undefined,
+        examples: examples.filter(
+          (ex) => ex.japanese.trim() || ex.vietnamese.trim(),
+        ),
+      });
+    } catch {
+      // store đã báo lỗi, giữ nguyên nội dung đang soạn
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 ease-in-out">
-      {/* Top Header */}
-      <div className="flex items-center gap-4">
-        <Link href={backHref}>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-10 w-10 text-slate-500 hover:text-slate-900 cursor-pointer"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">{pageTitle}</h1>
-          <p className="text-slate-500">{pageDescription}</p>
-        </div>
-      </div>
+      <FormHeader
+        title={pageTitle}
+        description={pageDescription}
+        backHref={backHref}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Card 1: Thông tin ngữ pháp */}
@@ -166,7 +176,9 @@ export function GrammarForm({
           <CardHeader>
             <div className="flex items-center gap-2">
               <BookMarked className="w-5 h-5 text-green-600 dark:text-green-400" />
-              <CardTitle className="text-xl">Thông tin ngữ pháp</CardTitle>
+              <CardTitle className="text-base md:text-xl">
+                Thông tin ngữ pháp
+              </CardTitle>
             </div>
             <CardDescription>
               Nhập tên mẫu câu, nhóm chủ đề, cách dùng và cấu trúc ngữ pháp.
@@ -263,7 +275,9 @@ export function GrammarForm({
           <CardHeader>
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-500" />
-              <CardTitle className="text-xl">Ví dụ sử dụng</CardTitle>
+              <CardTitle className="text-base md:text-xl">
+                Ví dụ sử dụng
+              </CardTitle>
             </div>
             <CardDescription>
               Thêm các câu ví dụ mẫu kèm bản dịch tiếng Việt để dễ ôn tập và
@@ -335,25 +349,14 @@ export function GrammarForm({
               Thêm câu ví dụ
             </Button>
           </CardContent>
-          <CardFooter className="flex justify-between border-t border-slate-100 dark:border-slate-800 pt-6">
-            <Link href={backHref}>
-              <Button
-                type="button"
-                variant="outline"
-                className="cursor-pointer"
-              >
-                Hủy
-              </Button>
-            </Link>
-            <Button
-              type="submit"
-              className="bg-green-600 hover:bg-green-700 text-white gap-2 shadow-lg hover:shadow-green-600/25 transition-all cursor-pointer min-w-[140px]"
-            >
-              <Save className="w-4 h-4" />
-              {initialData ? 'Lưu thay đổi' : 'Tạo ngữ pháp'}
-            </Button>
-          </CardFooter>
         </Card>
+
+        <SaveBar
+          cancelHref={backHref}
+          saving={saving}
+          label={initialData ? 'Lưu thay đổi' : 'Tạo ngữ pháp'}
+          className="bg-green-600 hover:bg-green-700"
+        />
       </form>
 
       {/* Quick Group Creation Modal */}
@@ -400,6 +403,7 @@ export function GrammarForm({
             <Button
               type="button"
               onClick={handleCreateGroup}
+              disabled={creatingGroup}
               className="bg-green-600 hover:bg-green-700 text-white gap-2 cursor-pointer"
             >
               Tạo nhóm

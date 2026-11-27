@@ -27,6 +27,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Pagination } from '@/components/ui/pagination';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { SpeakButton } from '@/components/SpeakButton';
 import { GridSkeleton } from '@/components/GridSkeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsAdmin } from '@/store/useAuthStore';
@@ -46,115 +48,117 @@ function GrammarCard({
     (grammar.examples as { japanese: string; vietnamese?: string }[]) || [];
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-green-300 dark:hover:border-green-800 hover:shadow-md transition-all duration-200">
-      {/* Header */}
-      <div
-        className="p-4 cursor-pointer select-none"
-        onClick={() => setExpanded(!expanded)}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-base text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/40 px-2.5 py-0.5 rounded-full border border-green-200 dark:border-green-900">
-                {grammar.name}
+    <div className="rise self-start overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md">
+      <div className="flex items-start gap-2 p-4">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="min-w-0 flex-1 cursor-pointer text-left"
+        >
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-green-100 px-2.5 py-0.5 font-bold text-green-800 dark:bg-green-950/60 dark:text-green-300">
+              {grammar.name}
+            </span>
+            {grammar.group && (
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                {grammar.group.name}
               </span>
-              {grammar.group && (
-                <span className="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                  {grammar.group.name}
-                </span>
-              )}
-            </div>
-            <p
-              className={`text-sm text-slate-600 dark:text-slate-400 mt-1.5 ${
-                expanded
-                  ? 'line-clamp-none whitespace-pre-wrap'
-                  : 'line-clamp-2'
-              }`}
-            >
-              {grammar.usage}
-            </p>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {isAdmin && (
-              <>
-                <Link
-                  href={`/grammar/${grammar.id}/edit`}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 text-slate-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-950/40 cursor-pointer"
-                    title="Chỉnh sửa ngữ pháp"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </Button>
-                </Link>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(grammar.id);
-                  }}
-                  title="Xóa ngữ pháp"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              </>
             )}
-            <div className="p-1 text-slate-400">
-              {expanded ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </div>
+          </span>
+          <span
+            className={`mt-1.5 block text-sm text-muted-foreground ${
+              expanded ? 'whitespace-pre-wrap' : 'line-clamp-2'
+            }`}
+          >
+            {grammar.usage}
+          </span>
+        </button>
+        {isAdmin && (
+          <>
+            <Link href={`/grammar/${grammar.id}/edit`}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Chỉnh sửa ngữ pháp"
+                title="Chỉnh sửa ngữ pháp"
+                className="text-muted-foreground"
+              >
+                <Edit2 className="size-3.5" />
+              </Button>
+            </Link>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Xóa ngữ pháp"
+              title="Xóa ngữ pháp"
+              className="text-muted-foreground hover:text-red-600"
+              onClick={() => onDelete(grammar.id)}
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
+          </>
+        )}
+        <ChevronDown
+          aria-hidden
+          className={`mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-300 ${
+            expanded ? 'rotate-180' : ''
+          }`}
+        />
+      </div>
+
+      {/* Hàng lưới 0fr -> 1fr để mở ra mượt mà không cần biết chiều cao */}
+      <div
+        inert={!expanded}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+          expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="space-y-3 border-t px-4 pt-3 pb-4">
+            {grammar.structure && (
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-muted-foreground uppercase">
+                  Cấu trúc / Cách chia
+                </p>
+                <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 font-mono text-sm whitespace-pre-wrap text-amber-800 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-300">
+                  {grammar.structure}
+                </p>
+              </div>
+            )}
+            {examples.length > 0 && (
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-muted-foreground uppercase">
+                  Ví dụ ({examples.length})
+                </p>
+                <ol className="space-y-2">
+                  {examples.map((example, i) => (
+                    <li
+                      key={i}
+                      className="flex items-center gap-3 rounded-xl bg-muted p-3"
+                    >
+                      <span className="text-xs font-bold text-green-700 dark:text-green-400">
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium">{example.japanese}</p>
+                        {example.vietnamese && (
+                          <p className="mt-0.5 text-sm text-muted-foreground">
+                            {example.vietnamese}
+                          </p>
+                        )}
+                      </div>
+                      {example.japanese && (
+                        <SpeakButton text={example.japanese} />
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </div>
         </div>
       </div>
-
-      {/* Expanded details */}
-      {expanded && (
-        <div className="border-t border-slate-100 dark:border-slate-800 px-4 pb-4 pt-3 space-y-3 animate-in slide-in-from-top-2 duration-200">
-          {grammar.structure && (
-            <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                Cấu trúc / Cách chia
-              </div>
-              <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-lg px-3 py-2 font-mono text-sm text-amber-800 dark:text-amber-300 whitespace-pre-wrap">
-                {grammar.structure}
-              </div>
-            </div>
-          )}
-
-          {examples.length > 0 && (
-            <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                Ví dụ sử dụng ({examples.length})
-              </div>
-              <div className="space-y-2">
-                {examples.map((ex, i) => (
-                  <div
-                    key={i}
-                    className="bg-slate-50 dark:bg-slate-800/60 rounded-lg p-2.5 text-sm border border-slate-100 dark:border-slate-800"
-                  >
-                    <div className="font-medium text-slate-800 dark:text-slate-200">
-                      {ex.japanese}
-                    </div>
-                    {ex.vietnamese && (
-                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        {ex.vietnamese}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }
@@ -184,20 +188,24 @@ function GroupFormDialog({
     }
   }, [editGroup, open]);
 
+  const [saving, setSaving] = useState(false);
   const handleSubmit = async () => {
     if (!name.trim()) return toast.error('Vui lòng nhập tên nhóm');
-    if (editGroup) {
-      await updateGrammarGroup(editGroup.id, {
-        name: name.trim(),
-        description: description.trim() || undefined,
-      });
-    } else {
-      await createGrammarGroup({
-        name: name.trim(),
-        description: description.trim() || undefined,
-      });
+    if (saving) return;
+    setSaving(true);
+    const data = {
+      name: name.trim(),
+      description: description.trim() || undefined,
+    };
+    try {
+      if (editGroup) await updateGrammarGroup(editGroup.id, data);
+      else await createGrammarGroup(data);
+      onClose();
+    } catch {
+      // store đã báo lỗi
+    } finally {
+      setSaving(false);
     }
-    onClose();
   };
 
   return (
@@ -246,6 +254,7 @@ function GroupFormDialog({
           </Button>
           <Button
             onClick={handleSubmit}
+            disabled={saving}
             className="bg-green-600 hover:bg-green-700 text-white gap-2 cursor-pointer"
           >
             {editGroup ? 'Lưu thay đổi' : 'Tạo nhóm'}
@@ -300,12 +309,12 @@ export default function GrammarTab() {
     });
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     if (deleteTarget.type === 'grammar') {
-      deleteGrammar(deleteTarget.id);
+      await deleteGrammar(deleteTarget.id);
     } else {
-      deleteGrammarGroup(deleteTarget.id);
+      await deleteGrammarGroup(deleteTarget.id);
       const nextTotal = grammarGroups.length - 1;
       const maxPage = Math.max(1, Math.ceil(nextTotal / groupPageSize));
       if (groupPage > maxPage) {
@@ -345,16 +354,21 @@ export default function GrammarTab() {
   const ungroupedGrammars = grammars.filter((g) => !g.groupId);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Ngữ pháp</h1>
-          <p className="text-slate-500 mt-1">
+          <h1 className="text-xl font-bold tracking-tight md:text-3xl">
+            Ngữ pháp
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground md:text-base">
             Các mẫu ngữ pháp tiếng Nhật theo nhóm chủ đề.
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap" hidden={!isAdmin}>
+        <div
+          className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:flex sm:w-auto [&_button]:w-full"
+          hidden={!isAdmin}
+        >
           <Button
             variant="outline"
             onClick={() => {
@@ -660,37 +674,20 @@ export default function GrammarTab() {
         editGroup={editGroup}
       />
 
-      <Dialog
+      <ConfirmDialog
         open={!!deleteTarget}
-        onOpenChange={(open: boolean) => !open && setDeleteTarget(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Xác nhận xóa</DialogTitle>
-            <DialogDescription>
-              {deleteTarget?.type === 'group'
-                ? 'Xóa nhóm sẽ không xóa các ngữ pháp bên trong. Các ngữ pháp đó sẽ chuyển sang trạng thái chưa phân nhóm.'
-                : 'Bạn có chắc muốn xóa ngữ pháp này không? Hành động này không thể hoàn tác.'}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="mt-4 gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              className="cursor-pointer"
-              onClick={() => setDeleteTarget(null)}
-            >
-              Hủy
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleConfirmDelete}
-              className="bg-red-600 hover:bg-red-700 text-white cursor-pointer"
-            >
-              Xóa
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        title={
+          deleteTarget?.type === 'group' ? 'Xóa nhóm này?' : 'Xóa ngữ pháp này?'
+        }
+        description={
+          deleteTarget?.type === 'group'
+            ? 'Các ngữ pháp trong nhóm không bị xóa mà chuyển sang chưa phân nhóm.'
+            : 'Hành động này không thể hoàn tác.'
+        }
+        confirmLabel="Xóa"
+        onConfirm={handleConfirmDelete}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }
