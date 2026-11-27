@@ -23,6 +23,8 @@ import {
 import { PlusCircle, Trash2, ArrowLeft, Save, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Lesson } from '@/types';
+import { BulkImportDialog } from '@/components/BulkImportDialog';
+import { ParsedVocabulary } from '@/lib/parseVocabulary';
 
 export const vocabularyLessonSchema = z.object({
   title: z.string().min(1, 'Vui lòng nhập tiêu đề bài học'),
@@ -234,6 +236,7 @@ export function LessonForm({
   const {
     register,
     control,
+    getValues,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LessonFormValues>({
@@ -285,6 +288,20 @@ export function LessonForm({
     name: 'vocabularies' as any,
     control,
   });
+
+  // Chỉ thêm vào cuối, không thay các dòng cũ để giữ nguyên id của chúng
+  const handleBulkImport = (items: ParsedVocabulary[]) => {
+    const current = getValues('vocabularies') || [];
+    const onlyBlankRow =
+      current.length === 1 &&
+      !current[0].id &&
+      !current[0].japanese &&
+      !current[0].vietnamese &&
+      !current[0].hanViet;
+
+    appendVocab(items, { shouldFocus: false });
+    if (onlyBlankRow) removeVocab(0);
+  };
 
   const {
     fields: kanjiFields,
@@ -365,6 +382,9 @@ export function LessonForm({
               <CardDescription>
                 Thêm các từ tiếng Nhật, nghĩa tiếng Việt và âm Hán Việt.
               </CardDescription>
+              <div className="pt-2">
+                <BulkImportDialog onImport={handleBulkImport} />
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {errors.vocabularies?.root && (
