@@ -146,7 +146,7 @@ export function VocabularyQuizView({
               <Award className="w-8 h-8" />
             </div>
             <CardTitle className="text-3xl font-bold text-blue-600 dark:text-blue-400">
-              Hoàn thành bài test!
+              Hoàn thành bài kiểm tra!
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">

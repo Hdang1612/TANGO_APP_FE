@@ -60,7 +60,7 @@ function KanjiTestContent() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 max-w-md mx-auto">
         <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-          {error || 'Chưa có đủ chữ Hán để tạo bài test'}
+          {error || 'Chưa có đủ chữ Hán để tạo bài kiểm tra'}
         </h2>
         <p className="text-slate-500 text-sm">
           Vui lòng thêm chữ Hán vào các bài học trước khi tiến hành làm bài
@@ -88,7 +88,7 @@ function KanjiTestContent() {
     return (
       <KanjiTypingQuizView
         kanjis={kanjis}
-        title="Bài test Hán tự"
+        title="Bài kiểm tra Hán tự"
         subtitle={`Kiểm tra ${kanjis.length} câu ngẫu nhiên · Chế độ nhập từ`}
         backHref="/kanji-lessons"
         onRetake={loadData}
@@ -99,7 +99,7 @@ function KanjiTestContent() {
   return (
     <KanjiQuizView
       kanjis={kanjis}
-      title="Bài test Hán tự"
+      title="Bài kiểm tra Hán tự"
       subtitle={`Kiểm tra ${kanjis.length} câu ngẫu nhiên · Trắc nghiệm`}
       backHref="/kanji-lessons"
       onRetake={loadData}
@@ -113,7 +113,9 @@ export default function KanjiTestPage() {
       fallback={
         <div className="flex flex-col items-center justify-center py-28 text-center space-y-3">
           <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
-          <p className="text-sm text-slate-500">Đang khởi tạo bài test...</p>
+          <p className="text-sm text-slate-500">
+            Đang khởi tạo bài kiểm tra...
+          </p>
         </div>
       }
     >

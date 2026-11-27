@@ -309,7 +309,7 @@ export function KanjiTypingQuizView({
       <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
         <div className="w-8 h-8 border-3 border-purple-600 border-t-transparent rounded-full animate-spin" />
         <p className="text-sm text-slate-500 font-medium">
-          Đang chuẩn bị bài test Hán tự...
+          Đang chuẩn bị bài kiểm tra Hán tự...
         </p>
       </div>
     );
@@ -324,7 +324,7 @@ export function KanjiTypingQuizView({
             <Award className="w-8 h-8" />
           </div>
           <h2 className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-            Hoàn thành bài test Hán tự!
+            Hoàn thành bài kiểm tra Hán tự!
           </h2>
           <div className="text-6xl font-black text-slate-800 dark:text-slate-100">
             {score} / {questions.length}
