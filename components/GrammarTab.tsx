@@ -23,6 +23,7 @@ import {
   ChevronRight,
   FolderPlus,
   Tag,
+  Shuffle,
   Layers,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -458,6 +459,18 @@ export default function GrammarTab() {
                 </span>
               </button>
             </div>
+
+            {grammars.some((item) => item.examples?.length) && (
+              <Link href="/grammar/practice" className="ml-auto">
+                <Button
+                  variant="outline"
+                  className="gap-2 border-green-200 text-green-700 dark:border-green-900 dark:text-green-400"
+                >
+                  <Shuffle className="size-4" />
+                  Sắp xếp câu
+                </Button>
+              </Link>
+            )}
 
             {/* Filter by group (all view) */}
             {view === 'all' && grammarGroups.length > 0 && (

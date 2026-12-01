@@ -20,6 +20,17 @@ export const QUIZ_THEMES = {
       'hover:border-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40',
     current: 'bg-purple-600 text-white border-purple-600',
   },
+  grammar: {
+    solid: 'bg-green-600 text-white hover:bg-green-700',
+    text: 'text-green-600 dark:text-green-400',
+    bar: 'bg-green-500',
+    pill: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+    prompt: 'bg-green-50 dark:bg-green-950/30',
+    focus: 'focus:border-green-500',
+    option:
+      'hover:border-green-400 hover:bg-green-50 dark:hover:bg-green-950/40',
+    current: 'bg-green-600 text-white border-green-600',
+  },
 };
 
 export type QuizTheme = keyof typeof QUIZ_THEMES;
