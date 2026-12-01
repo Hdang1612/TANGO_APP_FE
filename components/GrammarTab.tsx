@@ -178,15 +178,13 @@ function GroupFormDialog({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
-  useEffect(() => {
-    if (editGroup) {
-      setName(editGroup.name);
-      setDescription(editGroup.description || '');
-    } else {
-      setName('');
-      setDescription('');
-    }
-  }, [editGroup, open]);
+  // Mở hộp thoại hoặc đổi nhóm thì nạp lại ô nhập, ngay trong lúc render
+  const [source, setSource] = useState({ editGroup, open });
+  if (source.editGroup !== editGroup || source.open !== open) {
+    setSource({ editGroup, open });
+    setName(editGroup?.name ?? '');
+    setDescription(editGroup?.description ?? '');
+  }
 
   const [saving, setSaving] = useState(false);
   const handleSubmit = async () => {
