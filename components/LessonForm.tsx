@@ -5,6 +5,7 @@ import {
   useFieldArray,
   Control,
   FieldErrors,
+  Resolver,
   UseFormRegister,
 } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -152,7 +153,7 @@ function KanjiExamplesForm({
 }: KanjiExamplesFormProps) {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: `kanjis.${nestIndex}.examples` as any,
+    name: `kanjis.${nestIndex}.examples`,
   });
 
   return (
@@ -172,27 +173,21 @@ function KanjiExamplesForm({
             <div className="flex-1 space-y-1 w-full">
               <Input
                 placeholder="Từ vựng (vd: 日本)"
-                {...register(
-                  `kanjis.${nestIndex}.examples.${kIndex}.word` as any,
-                )}
+                {...register(`kanjis.${nestIndex}.examples.${kIndex}.word`)}
                 className={`text-sm ${errors?.kanjis?.[nestIndex]?.examples?.[kIndex]?.word ? 'border-red-500' : ''}`}
               />
             </div>
             <div className="flex-1 space-y-1 w-full">
               <Input
                 placeholder="Cách đọc (vd: にほん)"
-                {...register(
-                  `kanjis.${nestIndex}.examples.${kIndex}.reading` as any,
-                )}
+                {...register(`kanjis.${nestIndex}.examples.${kIndex}.reading`)}
                 className="text-sm"
               />
             </div>
             <div className="flex-1 space-y-1 w-full">
               <Input
                 placeholder="Ý nghĩa (vd: Nhật Bản)"
-                {...register(
-                  `kanjis.${nestIndex}.examples.${kIndex}.meaning` as any,
-                )}
+                {...register(`kanjis.${nestIndex}.examples.${kIndex}.meaning`)}
                 className="text-sm"
               />
             </div>
@@ -248,7 +243,7 @@ export function LessonForm({
   } = useForm<LessonFormValues>({
     resolver: zodResolver(
       isKanjiMode ? kanjiLessonSchema : vocabularyLessonSchema,
-    ) as any,
+    ) as Resolver<LessonFormValues>,
     defaultValues: {
       title: initialData?.title || '',
       description: initialData?.description || '',
@@ -291,7 +286,7 @@ export function LessonForm({
     append: appendVocab,
     remove: removeVocab,
   } = useFieldArray({
-    name: 'vocabularies' as any,
+    name: 'vocabularies',
     control,
   });
 
@@ -314,7 +309,7 @@ export function LessonForm({
     append: appendKanji,
     remove: removeKanji,
   } = useFieldArray({
-    name: 'kanjis' as any,
+    name: 'kanjis',
     control,
   });
 
@@ -421,7 +416,7 @@ export function LessonForm({
                     </Label>
                     <Input
                       placeholder="Tiếng Nhật (vd: ありがとう)"
-                      {...register(`vocabularies.${index}.japanese` as any)}
+                      {...register(`vocabularies.${index}.japanese`)}
                       className={
                         errors.vocabularies?.[index]?.japanese
                           ? 'border-red-500'
@@ -444,7 +439,7 @@ export function LessonForm({
                     </Label>
                     <Input
                       placeholder="Tiếng Việt (vd: Cảm ơn)"
-                      {...register(`vocabularies.${index}.vietnamese` as any)}
+                      {...register(`vocabularies.${index}.vietnamese`)}
                       className={
                         errors.vocabularies?.[index]?.vietnamese
                           ? 'border-red-500'
@@ -467,7 +462,7 @@ export function LessonForm({
                     </Label>
                     <Input
                       placeholder="Hán Việt (vd: CẢM ÂN)"
-                      {...register(`vocabularies.${index}.hanViet` as any)}
+                      {...register(`vocabularies.${index}.hanViet`)}
                       className="bg-white dark:bg-slate-950"
                     />
                   </div>
@@ -554,7 +549,7 @@ export function LessonForm({
                       </Label>
                       <Input
                         placeholder="vd: 日"
-                        {...register(`kanjis.${index}.character` as any)}
+                        {...register(`kanjis.${index}.character`)}
                         className={`!text-5xl !h-20 text-center font-bold ${errors.kanjis?.[index]?.character ? 'border-red-500' : 'bg-white dark:bg-slate-950'}`}
                       />
                       {errors.kanjis?.[index]?.character && (
@@ -570,7 +565,7 @@ export function LessonForm({
                       </Label>
                       <Input
                         placeholder="Ý nghĩa (vd: Mặt trời, ngày)"
-                        {...register(`kanjis.${index}.meaning` as any)}
+                        {...register(`kanjis.${index}.meaning`)}
                         className={
                           errors.kanjis?.[index]?.meaning
                             ? 'border-red-500'
@@ -590,7 +585,7 @@ export function LessonForm({
                       </Label>
                       <Input
                         placeholder="Hán Việt (vd: NHẬT)"
-                        {...register(`kanjis.${index}.hanViet` as any)}
+                        {...register(`kanjis.${index}.hanViet`)}
                         className="bg-white dark:bg-slate-950"
                       />
                     </div>
@@ -601,7 +596,7 @@ export function LessonForm({
                       </Label>
                       <Input
                         placeholder="vd: ニチ, ジツ"
-                        {...register(`kanjis.${index}.onYomi` as any)}
+                        {...register(`kanjis.${index}.onYomi`)}
                         className="bg-white dark:bg-slate-950"
                       />
                     </div>
@@ -612,7 +607,7 @@ export function LessonForm({
                       </Label>
                       <Input
                         placeholder="vd: ひ, か"
-                        {...register(`kanjis.${index}.kunYomi` as any)}
+                        {...register(`kanjis.${index}.kunYomi`)}
                         className="bg-white dark:bg-slate-950"
                       />
                     </div>
@@ -623,7 +618,7 @@ export function LessonForm({
                       </Label>
                       <Input
                         placeholder="vd: 雨 trông như giọt mưa rơi từ trời xuống"
-                        {...register(`kanjis.${index}.mnemonic` as any)}
+                        {...register(`kanjis.${index}.mnemonic`)}
                         className="bg-white dark:bg-slate-950"
                       />
                     </div>
@@ -634,7 +629,7 @@ export function LessonForm({
                       </Label>
                       <Input
                         placeholder="vd: Hán Việt là VŨ, liên tưởng đến vũ trụ có mưa"
-                        {...register(`kanjis.${index}.mnemonicTip` as any)}
+                        {...register(`kanjis.${index}.mnemonicTip`)}
                         className="bg-white dark:bg-slate-950"
                       />
                     </div>

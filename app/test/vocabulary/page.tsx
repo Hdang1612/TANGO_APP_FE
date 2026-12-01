@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import { Vocabulary } from '@/types';
@@ -23,22 +23,28 @@ function VocabularyTestContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await fetchTestVocabularies(size);
-      setWords(data);
-    } catch {
-      setError('Không thể tải ngân hàng câu hỏi kiểm tra.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fetchTestVocabularies, size]);
+  // Tăng số này để tải đề khác
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    // Bỏ kết quả của lần tải đã bị thay thế
+    let active = true;
+    fetchTestVocabularies(size)
+      .then((data) => active && setWords(data))
+      .catch(
+        () => active && setError('Không thể tải ngân hàng câu hỏi kiểm tra.'),
+      )
+      .finally(() => active && setIsLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [fetchTestVocabularies, size, attempt]);
+
+  const loadData = () => {
+    setIsLoading(true);
+    setError(null);
+    setAttempt((value) => value + 1);
+  };
 
   if (isLoading) {
     return (

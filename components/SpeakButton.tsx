@@ -95,9 +95,12 @@ function speak(text: string) {
 
 export function SpeakButton({
   text,
+  label,
   className,
 }: {
   text: string;
+  /** Dùng khi không được để lộ chữ sẽ đọc */
+  label?: string;
   className?: string;
 }) {
   const reason = useSyncExternalStore(
@@ -110,7 +113,7 @@ export function SpeakButton({
   return (
     <button
       type="button"
-      aria-label={`Phát âm ${text}`}
+      aria-label={label ?? `Phát âm ${text}`}
       aria-disabled={!!reason}
       title={reason ?? 'Phát âm'}
       className={cn(

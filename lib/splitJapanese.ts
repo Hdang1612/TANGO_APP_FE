@@ -1,14 +1,28 @@
+const KANJI = /[\p{Script=Han}々]/u;
+
 /**
- * Ô tiếng Nhật thường là "せわ　世話": tách cách đọc và chữ viết.
- * Không tách được thì trả cả chuỗi làm chữ chính.
+ * Ô tiếng Nhật thường là "せわ　世話" hoặc "世話　せわ": phần có chữ Hán
+ * là chữ viết, phần còn lại là cách đọc. Không phân biệt được thì coi
+ * phần đầu là cách đọc. Không tách được thì trả cả chuỗi làm chữ chính.
  */
 export function splitJapanese(text: string): {
   main: string;
   reading?: string;
 } {
-  const [first, ...rest] = text.trim().split(/　|\t|\s{2,}/);
-  const written = rest.join(' ').trim();
-  return written ? { main: written, reading: first } : { main: first };
+  const parts = text
+    .trim()
+    .split(/　|\t|\s{2,}/)
+    .filter(Boolean);
+  if (parts.length < 2) return { main: parts[0] ?? '' };
+
+  const written = parts.filter((part) => KANJI.test(part));
+  const spoken = parts.filter((part) => !KANJI.test(part));
+  if (written.length && spoken.length) {
+    return { main: written.join(' '), reading: spoken.join(' ') };
+  }
+
+  const [first, ...rest] = parts;
+  return { main: rest.join(' '), reading: first };
 }
 
 /** Chữ càng dài càng thu nhỏ, để không bị ngắt giữa từ */
