@@ -1,10 +1,12 @@
+import { splitJapanese } from './splitJapanese';
+
 /**
  * Ô tiếng Nhật thường có dạng "せわ　世話" hoặc "いじわる(な)　意地悪":
- * chỉ lấy phần đầu (cách đọc), bỏ phần trong ngoặc và dấu 〜.
+ * chỉ đọc phần cách đọc, bỏ phần trong ngoặc và dấu 〜.
  */
 export function vocabularySpeechText(japanese: string): string {
-  const [first] = japanese.trim().split(/　|\t|\s{2,}/);
-  const cleaned = first
+  const { main, reading } = splitJapanese(japanese);
+  const cleaned = (reading ?? main)
     .replace(/[(（][^)）]*[)）]/g, '')
     .replace(/[〜～~]/g, '')
     .trim();
