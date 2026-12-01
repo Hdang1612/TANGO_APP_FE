@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { BookOpen, PenLine, Presentation } from 'lucide-react';
+import { BookOpen, Ear, PenLine, Presentation, Shuffle } from 'lucide-react';
 import { KanjiCard } from '@/components/KanjiCard';
 import { LessonDetailHeader } from '@/components/LessonDetailHeader';
 import { StudyLoading, StudyMessage } from '@/components/StudyStates';
@@ -47,6 +47,8 @@ export default function LessonOverviewPage() {
           },
           { href: `/lessons/${id}/quiz`, label: 'Trắc nghiệm', icon: BookOpen },
           { href: `/lessons/${id}/typing-quiz`, label: 'Gõ từ', icon: PenLine },
+          { href: `/lessons/${id}/listening`, label: 'Nghe gõ', icon: Ear },
+          { href: `/lessons/${id}/match`, label: 'Ghép cặp', icon: Shuffle },
         ]}
       />
 
