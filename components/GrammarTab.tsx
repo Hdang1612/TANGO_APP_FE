@@ -34,6 +34,7 @@ import { GridSkeleton } from '@/components/GridSkeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { NoResults, SearchBox, useSearchFilter } from '@/components/SearchBox';
 import { grammarFields } from '@/lib/searchText';
+import { useFocusItem } from '@/lib/useFocusItem';
 import { useIsAdmin } from '@/store/useAuthStore';
 
 // ─── Grammar Card ─────────────────────────────────────────────────────────────
@@ -41,17 +42,23 @@ import { useIsAdmin } from '@/store/useAuthStore';
 function GrammarCard({
   grammar,
   onDelete,
+  defaultExpanded = false,
 }: {
   grammar: Grammar;
   onDelete: (id: string) => void;
+  /** Mở sẵn, dùng khi đến từ kết quả tìm kiếm */
+  defaultExpanded?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const isAdmin = useIsAdmin();
   const examples =
     (grammar.examples as { japanese: string; vietnamese?: string }[]) || [];
 
   return (
-    <div className="rise self-start overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md">
+    <div
+      data-focus-id={grammar.id}
+      className="rise self-start overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md"
+    >
       <div className="flex items-start gap-2 p-4">
         <button
           type="button"
@@ -268,7 +275,7 @@ function GroupFormDialog({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function GrammarTab() {
+export default function GrammarTab({ focusId }: { focusId?: string }) {
   const isAdmin = useIsAdmin();
   const {
     grammars,
@@ -295,7 +302,7 @@ export default function GrammarTab() {
   // Pagination states
   const [allPage, setAllPage] = useState(1);
   const allPageSize = 10;
-  const [groupPage, setGroupPage] = useState(1);
+  const [groupPageOverride, setGroupPage] = useState<number | null>(null);
   const groupPageSize = 5;
 
   useEffect(() => {
@@ -339,6 +346,18 @@ export default function GrammarTab() {
       )
     : grammarGroups;
   const searchedGrammars = grammars.filter(matches);
+  // Đến từ kết quả tìm kiếm thì mở đúng trang nhóm có mục đó
+  const focusGroupIndex = focusId
+    ? visibleGroups.findIndex((group) =>
+        group.grammars.some((item) => item.id === focusId),
+      )
+    : -1;
+  const groupPage =
+    groupPageOverride ??
+    (focusGroupIndex >= 0
+      ? Math.floor(focusGroupIndex / groupPageSize) + 1
+      : 1);
+  useFocusItem(!isLoading && grammars.length > 0);
   const changeQuery = (value: string) => {
     setQuery(value);
     setAllPage(1);
@@ -616,6 +635,7 @@ export default function GrammarTab() {
                           groupGrammars.map((g) => (
                             <GrammarCard
                               key={g.id}
+                              defaultExpanded={g.id === focusId}
                               grammar={g}
                               onDelete={(id) =>
                                 setDeleteTarget({ type: 'grammar', id })
@@ -645,6 +665,7 @@ export default function GrammarTab() {
                     {ungroupedGrammars.map((g) => (
                       <GrammarCard
                         key={g.id}
+                        defaultExpanded={g.id === focusId}
                         grammar={g}
                         onDelete={(id) =>
                           setDeleteTarget({ type: 'grammar', id })
@@ -699,6 +720,7 @@ export default function GrammarTab() {
                   paginatedAllGrammars.map((g) => (
                     <GrammarCard
                       key={g.id}
+                      defaultExpanded={g.id === focusId}
                       grammar={g}
                       onDelete={(id) =>
                         setDeleteTarget({ type: 'grammar', id })

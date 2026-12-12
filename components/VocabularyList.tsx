@@ -18,6 +18,7 @@ export function VocabularyList({
         return (
           <li
             key={word.id || index}
+            data-focus-id={word.id}
             className="rise flex items-center gap-3 rounded-2xl border bg-card p-3"
             // Chỉ trễ dần vài thẻ đầu, danh sách dài không phải chờ
             style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}

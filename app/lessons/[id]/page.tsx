@@ -8,6 +8,7 @@ import { NoResults, SearchBox, useSearchFilter } from '@/components/SearchBox';
 import { StudyLoading, StudyMessage } from '@/components/StudyStates';
 import { VocabularyList } from '@/components/VocabularyList';
 import { kanjiFields, vocabularyFields } from '@/lib/searchText';
+import { useFocusItem } from '@/lib/useFocusItem';
 import { useLesson } from '@/lib/useLesson';
 import { useIsAdmin } from '@/store/useAuthStore';
 
@@ -16,6 +17,7 @@ export default function LessonOverviewPage() {
   const isAdmin = useIsAdmin();
   const { lesson, loading } = useLesson(id);
   const { query, setQuery, matcher } = useSearchFilter();
+  useFocusItem(!!lesson);
 
   if (loading) return <StudyLoading />;
   if (!lesson) {

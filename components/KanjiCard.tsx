@@ -48,7 +48,10 @@ export function KanjiCard({
   );
 
   return (
-    <article className="rise overflow-hidden rounded-3xl border bg-card shadow-sm">
+    <article
+      data-focus-id={kanji.id}
+      className="rise overflow-hidden rounded-3xl border bg-card shadow-sm"
+    >
       <div className="flex justify-center border-b bg-purple-50 p-6 dark:bg-purple-950/30">
         <span className="text-[7rem] leading-none font-bold">
           {kanji.character}

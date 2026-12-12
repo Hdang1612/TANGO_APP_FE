@@ -7,6 +7,7 @@ import { LessonDetailHeader } from '@/components/LessonDetailHeader';
 import { NoResults, SearchBox, useSearchFilter } from '@/components/SearchBox';
 import { StudyLoading, StudyMessage } from '@/components/StudyStates';
 import { kanjiFields } from '@/lib/searchText';
+import { useFocusItem } from '@/lib/useFocusItem';
 import { useLesson } from '@/lib/useLesson';
 import { useIsAdmin } from '@/store/useAuthStore';
 
@@ -15,6 +16,7 @@ export default function KanjiLessonDetailPage() {
   const isAdmin = useIsAdmin();
   const { lesson, loading } = useLesson(id);
   const { query, setQuery, matcher } = useSearchFilter();
+  useFocusItem(!!lesson);
 
   if (loading) return <StudyLoading />;
   if (!lesson) {

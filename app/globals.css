@@ -281,6 +281,12 @@
 
 /* Tôn trọng cài đặt giảm chuyển động. Vòng xoay chờ vẫn chạy. */
 @media (prefers-reduced-motion: reduce) {
+  /* Không nháy, chỉ giữ viền để vẫn nhận ra mục được chọn */
+  .focus-flash {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--primary);
+  }
+
   .page-fade,
   .rise,
   .stamp,
@@ -383,6 +389,20 @@
   70% {
     transform: scale(0.98);
   }
+}
+
+@keyframes focus-flash {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--primary);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+.focus-flash {
+  animation: focus-flash 2.6s ease-out;
 }
 
 @keyframes tq-shake {

@@ -154,7 +154,9 @@ function HomeContent() {
       )}
 
       {/* Grammar Tab Content */}
-      {activeTab === 'grammar' && <GrammarTab />}
+      {activeTab === 'grammar' && (
+        <GrammarTab focusId={searchParams.get('focus') ?? undefined} />
+      )}
 
       <ConfirmDialog
         open={!!lessonToDelete}

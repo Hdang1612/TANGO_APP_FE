@@ -72,3 +72,47 @@ export interface PaginatedResponse<T> {
   limit: number;
   totalPages: number;
 }
+
+// Kết quả của GET /search
+export interface SearchGroup<T> {
+  /** Tổng số mục khớp (có thể nhiều hơn số mục trả về) */
+  total: number;
+  items: T[];
+}
+
+export interface VocabularyHit {
+  id: string;
+  japanese: string;
+  vietnamese: string;
+  hanViet: string | null;
+  lessonId: string;
+  lessonTitle: string;
+}
+
+export interface KanjiHit {
+  id: string;
+  character: string;
+  meaning: string;
+  hanViet: string | null;
+  onYomi: string | null;
+  kunYomi: string | null;
+  lessonId: string;
+  lessonTitle: string;
+}
+
+export interface GrammarHit {
+  id: string;
+  name: string;
+  usage: string;
+  structure: string | null;
+  groupId: string | null;
+  groupName: string | null;
+  matchedExample?: GrammarExample;
+}
+
+export interface SearchResults {
+  query: string;
+  vocabularies: SearchGroup<VocabularyHit>;
+  kanjis: SearchGroup<KanjiHit>;
+  grammars: SearchGroup<GrammarHit>;
+}

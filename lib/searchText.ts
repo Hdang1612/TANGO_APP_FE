@@ -29,12 +29,12 @@ function romajiToHiragana(token: string): string | null {
   return /^[ぁ-ゖー]{2,}$/.test(kana) ? kana : null;
 }
 
-interface Token {
+export interface Token {
   vietnamese: string;
   kana: string[];
 }
 
-function toToken(raw: string): Token {
+export function toToken(raw: string): Token {
   const kana = [toHiragana(raw.toLowerCase())];
   const fromRomaji = romajiToHiragana(raw);
   if (fromRomaji) kana.push(fromRomaji);
@@ -104,3 +104,56 @@ export const grammarFields = (grammar: Grammar): Haystack => [
     example.vietnamese,
   ]),
 ];
+
+/** Gửi kèm BE khi từ khóa gõ bằng romaji một từ: "sewa" -> "せわ" */
+export function kanaForSearch(query: string): string | undefined {
+  const q = query.trim();
+  return /\s/.test(q) ? undefined : (romajiToHiragana(q) ?? undefined);
+}
+
+// Đổi từng ký tự mà độ dài không đổi, để vị trí khớp với chuỗi gốc
+const mapChars = (text: string, convert: (char: string) => string) =>
+  [...text]
+    .map((char) => {
+      const converted = convert(char);
+      return converted.length === char.length ? converted : char;
+    })
+    .join('');
+
+/** Vị trí các đoạn của `text` khớp với từ khóa, dùng để tô sáng */
+export function highlightRanges(
+  text: string,
+  query: string,
+): { text: string; ranges: [number, number][] } {
+  const normalized = text.normalize('NFC');
+  const folded = mapChars(normalized, foldVietnamese);
+  const kana = mapChars(normalized, (char) => toHiragana(char.toLowerCase()));
+  const ranges: [number, number][] = [];
+
+  const collect = (haystack: string, needle: string) => {
+    if (!needle) return;
+    for (
+      let at = haystack.indexOf(needle);
+      at !== -1;
+      at = haystack.indexOf(needle, at + needle.length)
+    ) {
+      ranges.push([at, at + needle.length]);
+    }
+  };
+  for (const token of query
+    .split(/[\s　]+/)
+    .filter(Boolean)
+    .map(toToken)) {
+    collect(folded, token.vietnamese);
+    token.kana.forEach((needle) => collect(kana, needle));
+  }
+
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged: [number, number][] = [];
+  for (const range of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
+    else merged.push([...range]);
+  }
+  return { text: normalized, ranges: merged };
+}

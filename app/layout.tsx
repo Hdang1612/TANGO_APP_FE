@@ -7,6 +7,7 @@ import { GlobalLoadingOverlay } from '@/components/GlobalLoadingOverlay';
 import { AuthButton } from '@/components/AuthButton';
 import { AuthGate } from '@/components/AuthGate';
 import { BottomNav } from '@/components/BottomNav';
+import { GlobalSearch } from '@/components/GlobalSearch';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import './globals.css';
@@ -69,6 +70,7 @@ export default function RootLayout({
                 </span>
               </Link>
               <div className="flex items-center gap-1.5">
+                <GlobalSearch />
                 <ThemeToggle />
                 <AuthButton />
               </div>
