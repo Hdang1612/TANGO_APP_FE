@@ -32,6 +32,8 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { SpeakButton } from '@/components/SpeakButton';
 import { GridSkeleton } from '@/components/GridSkeleton';
 import { EmptyState } from '@/components/EmptyState';
+import { NoResults, SearchBox, useSearchFilter } from '@/components/SearchBox';
+import { grammarFields } from '@/lib/searchText';
 import { useIsAdmin } from '@/store/useAuthStore';
 
 // ─── Grammar Card ─────────────────────────────────────────────────────────────
@@ -277,6 +279,7 @@ export default function GrammarTab() {
     deleteGrammarGroup,
   } = useGrammarStore();
 
+  const { query, setQuery, matcher } = useSearchFilter();
   const [view, setView] = useState<'all' | 'grouped'>('grouped');
   const [filterGroup, setFilterGroup] = useState<string>('all');
   const [groupDialogOpen, setGroupDialogOpen] = useState(false);
@@ -323,13 +326,32 @@ export default function GrammarTab() {
     setDeleteTarget(null);
   };
 
+  const matches = (grammar: Grammar) =>
+    !matcher || matcher(grammarFields(grammar));
+  // Gõ trúng tên nhóm thì hiện cả nhóm, không thì chỉ hiện mẫu khớp
+  const groupMatches = (group: GrammarGroup) =>
+    !!matcher && matcher([group.name, group.description]);
+  const grammarsOf = (group: GrammarGroup) =>
+    groupMatches(group) ? group.grammars : group.grammars.filter(matches);
+  const visibleGroups = matcher
+    ? grammarGroups.filter(
+        (group) => groupMatches(group) || group.grammars.some(matches),
+      )
+    : grammarGroups;
+  const searchedGrammars = grammars.filter(matches);
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    setAllPage(1);
+    setGroupPage(1);
+  };
+
   // Filtered grammars for "all" view
   const filteredGrammars =
     filterGroup === 'all'
-      ? grammars
+      ? searchedGrammars
       : filterGroup === 'none'
-        ? grammars.filter((g) => !g.groupId)
-        : grammars.filter((g) => g.groupId === filterGroup);
+        ? searchedGrammars.filter((g) => !g.groupId)
+        : searchedGrammars.filter((g) => g.groupId === filterGroup);
 
   const totalAllItems = filteredGrammars.length;
   const totalAllPages = Math.max(1, Math.ceil(totalAllItems / allPageSize));
@@ -339,18 +361,18 @@ export default function GrammarTab() {
   );
 
   // Group pagination
-  const totalGroupItems = grammarGroups.length;
+  const totalGroupItems = visibleGroups.length;
   const totalGroupPages = Math.max(
     1,
     Math.ceil(totalGroupItems / groupPageSize),
   );
-  const paginatedGroups = grammarGroups.slice(
+  const paginatedGroups = visibleGroups.slice(
     (groupPage - 1) * groupPageSize,
     groupPage * groupPageSize,
   );
 
   // Ungrouped grammars
-  const ungroupedGrammars = grammars.filter((g) => !g.groupId);
+  const ungroupedGrammars = searchedGrammars.filter((g) => !g.groupId);
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -428,6 +450,19 @@ export default function GrammarTab() {
         </EmptyState>
       ) : (
         <>
+          <div className="space-y-2">
+            <SearchBox
+              value={query}
+              onChange={changeQuery}
+              placeholder="Tìm ngữ pháp: tên, cấu trúc, ví dụ, ý nghĩa..."
+            />
+            {matcher && searchedGrammars.length > 0 && (
+              <p role="status" className="px-1 text-xs text-muted-foreground">
+                {searchedGrammars.length}/{grammars.length} ngữ pháp
+              </p>
+            )}
+          </div>
+
           {/* Controls: view switch and filter */}
           <div className="flex items-center justify-between gap-4 flex-wrap pb-2 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
@@ -503,7 +538,9 @@ export default function GrammarTab() {
           {view === 'grouped' && (
             <div className="space-y-4">
               {paginatedGroups.map((group) => {
-                const collapsed = collapsedGroups.has(group.id);
+                // Đang tìm thì mở hết, để không bỏ sót kết quả trong nhóm đang thu gọn
+                const collapsed = collapsedGroups.has(group.id) && !matcher;
+                const groupGrammars = grammarsOf(group);
                 return (
                   <div
                     key={group.id}
@@ -533,7 +570,7 @@ export default function GrammarTab() {
                           )}
                         </div>
                         <span className="text-xs text-slate-600 dark:text-slate-300 bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full ml-1 font-medium">
-                          {group.grammars.length}
+                          {groupGrammars.length}
                         </span>
                       </div>
 
@@ -571,12 +608,12 @@ export default function GrammarTab() {
                     {/* Grammar cards */}
                     {!collapsed && (
                       <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {group.grammars.length === 0 ? (
+                        {groupGrammars.length === 0 ? (
                           <div className="md:col-span-2 text-center py-8 text-slate-400 text-sm">
                             Nhóm này chưa có ngữ pháp nào.
                           </div>
                         ) : (
-                          group.grammars.map((g) => (
+                          groupGrammars.map((g) => (
                             <GrammarCard
                               key={g.id}
                               grammar={g}
@@ -618,6 +655,12 @@ export default function GrammarTab() {
                 </div>
               )}
 
+              {matcher &&
+                visibleGroups.length === 0 &&
+                ungroupedGrammars.length === 0 && (
+                  <NoResults query={query} onClear={() => changeQuery('')} />
+                )}
+
               {totalGroupPages > 1 && (
                 <Pagination
                   currentPage={groupPage}
@@ -640,8 +683,17 @@ export default function GrammarTab() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {paginatedAllGrammars.length === 0 ? (
-                  <div className="md:col-span-2 text-center py-16 text-slate-400">
-                    Không có ngữ pháp nào trong bộ lọc này.
+                  <div className="md:col-span-2">
+                    {matcher ? (
+                      <NoResults
+                        query={query}
+                        onClear={() => changeQuery('')}
+                      />
+                    ) : (
+                      <p className="py-16 text-center text-slate-400">
+                        Không có ngữ pháp nào trong bộ lọc này.
+                      </p>
+                    )}
                   </div>
                 ) : (
                   paginatedAllGrammars.map((g) => (

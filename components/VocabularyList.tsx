@@ -3,7 +3,14 @@ import { vocabularySpeechText } from '@/lib/speech';
 import { splitJapanese } from '@/lib/splitJapanese';
 import { Vocabulary } from '@/types';
 
-export function VocabularyList({ words }: { words: Vocabulary[] }) {
+export function VocabularyList({
+  words,
+  numbers,
+}: {
+  words: Vocabulary[];
+  /** Số thứ tự trong bài, dùng khi danh sách đã được lọc bớt */
+  numbers?: number[];
+}) {
   return (
     <ul className="grid gap-3 md:grid-cols-2">
       {words.map((word, index) => {
@@ -16,7 +23,7 @@ export function VocabularyList({ words }: { words: Vocabulary[] }) {
             style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
           >
             <span className="w-7 shrink-0 text-center text-xs font-semibold text-muted-foreground">
-              {index + 1}
+              {numbers?.[index] ?? index + 1}
             </span>
             <div className="min-w-0 flex-1 break-words">
               {reading && (
