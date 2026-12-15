@@ -23,6 +23,7 @@ import {
   ChevronRight,
   FolderPlus,
   Tag,
+  ListChecks,
   Shuffle,
   Layers,
 } from 'lucide-react';
@@ -514,8 +515,20 @@ export default function GrammarTab({ focusId }: { focusId?: string }) {
               </button>
             </div>
 
+            {grammars.length >= 2 && (
+              <Link href="/grammar/quiz" className="ml-auto">
+                <Button
+                  variant="outline"
+                  className="gap-2 border-green-200 text-green-700 dark:border-green-900 dark:text-green-400"
+                >
+                  <ListChecks className="size-4" />
+                  Trắc nghiệm
+                </Button>
+              </Link>
+            )}
+
             {grammars.some((item) => item.examples?.length) && (
-              <Link href="/grammar/practice" className="ml-auto">
+              <Link href="/grammar/practice">
                 <Button
                   variant="outline"
                   className="gap-2 border-green-200 text-green-700 dark:border-green-900 dark:text-green-400"
